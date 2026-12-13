@@ -4,25 +4,31 @@ import { Volume2, VolumeX, RotateCcw, X } from 'lucide-react';
 import { startTraitorsThemeIntro, TraitorsThemeController } from '../utils/traitorsThemeAudio';
 import { UserProfile } from '../types';
 
+type ParticleKind = 'ash' | 'cinder' | 'spark';
+
 interface EmberParticle {
+  kind: ParticleKind;
   x: number;
   y: number;
   vx: number;
   vy: number;
-  radius: number;
+  size: number;
+  aspect: number;
+  angle: number;
+  spin: number;
   alpha: number;
   maxAlpha: number;
   phase: number;
   driftSpeed: number;
-  hue: number;
+  seed: number;
   life: number;
   maxLife: number;
   isBurst?: boolean;
 }
 
 /**
- * Ambient candlelit embers + drifting highland mist canvas.
- * Supports subtle mode (Great Hall hero) and cinematic mode (Intro sequence with radial spark bursts).
+ * Grounded hearth cinders, drifting charcoal ash flecks, and crisp candle sparks.
+ * Supports subtle mode (Great Hall hero) and cinematic mode (Intro sequence with subtle spark bursts).
  */
 export const GreatHallAtmosphere: React.FC<{
   intensity?: 'subtle' | 'cinematic';
@@ -52,7 +58,7 @@ export const GreatHallAtmosphere: React.FC<{
     let animationId = 0;
     let width = 0;
     let height = 0;
-    const particleCount = intensity === 'cinematic' ? 76 : 34;
+    const particleCount = intensity === 'cinematic' ? 54 : 24;
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
@@ -64,22 +70,57 @@ export const GreatHallAtmosphere: React.FC<{
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
+    const pickSpawnX = (w: number): number => {
+      // Gently favor outer hearth/wall margins over dead center so text & medallion stay crisp
+      const r = Math.random();
+      if (r < 0.36) return Math.random() * w * 0.34;
+      if (r < 0.72) return w * (0.66 + Math.random() * 0.34);
+      return Math.random() * w;
+    };
+
     const spawnEmber = (initial = false): EmberParticle => {
-      const maxLife = 150 + Math.random() * 210;
+      const roll = Math.random();
+      const kind: ParticleKind = roll < 0.48 ? 'ash' : roll < 0.86 ? 'cinder' : 'spark';
+      const maxLife =
+        kind === 'spark'
+          ? 70 + Math.random() * 85
+          : kind === 'cinder'
+            ? 140 + Math.random() * 170
+            : 190 + Math.random() * 210;
+      const w = width || 1200;
+      const h = height || 600;
       return {
-        x: Math.random() * (width || 1200),
-        y: initial ? Math.random() * (height || 600) : (height || 600) + 12 + Math.random() * 44,
-        vx: (Math.random() - 0.5) * 0.34,
-        vy: -(0.3 + Math.random() * (intensity === 'cinematic' ? 0.92 : 0.62)),
-        radius: 1.0 + Math.random() * (intensity === 'cinematic' ? 2.8 : 1.9),
+        kind,
+        x: pickSpawnX(w),
+        y: initial
+          ? h * (0.3 + Math.random() * 0.72)
+          : h + 6 + Math.random() * 34,
+        vx: (Math.random() - 0.5) * (kind === 'spark' ? 0.5 : 0.24),
+        vy:
+          kind === 'spark'
+            ? -(0.65 + Math.random() * (intensity === 'cinematic' ? 0.85 : 0.55))
+            : -(0.22 + Math.random() * (intensity === 'cinematic' ? 0.54 : 0.38)),
+        size:
+          kind === 'spark'
+            ? 0.7 + Math.random() * 0.6
+            : kind === 'cinder'
+              ? 0.9 + Math.random() * 1.15
+              : 1.0 + Math.random() * 1.4,
+        aspect: 0.45 + Math.random() * 0.65,
+        angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * (kind === 'ash' ? 0.045 : 0.03),
         alpha: 0,
         maxAlpha:
-          intensity === 'cinematic'
-            ? 0.48 + Math.random() * 0.5
-            : 0.3 + Math.random() * 0.45,
+          kind === 'ash'
+            ? intensity === 'cinematic'
+              ? 0.32 + Math.random() * 0.24
+              : 0.2 + Math.random() * 0.18
+            : intensity === 'cinematic'
+              ? 0.48 + Math.random() * 0.34
+              : 0.3 + Math.random() * 0.28,
         phase: Math.random() * Math.PI * 2,
-        driftSpeed: 0.012 + Math.random() * 0.022,
-        hue: 24 + Math.random() * 24,
+        driftSpeed: 0.014 + Math.random() * 0.022,
+        seed: Math.random() * 10,
         life: initial ? Math.random() * maxLife : 0,
         maxLife
       };
@@ -87,23 +128,28 @@ export const GreatHallAtmosphere: React.FC<{
 
     const spawnBurstEmbers = (list: EmberParticle[]) => {
       const cx = width * 0.5;
-      const cy = height * 0.48;
-      for (let i = 0; i < 42; i++) {
-        const angle = (Math.PI * 2 * i) / 42 + (Math.random() - 0.5) * 0.25;
-        const speed = 1.6 + Math.random() * 4.8;
+      const cy = height * 0.5;
+      for (let i = 0; i < 24; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 1.4 + Math.random() * 3.8;
+        const isAsh = i % 4 === 0;
         list.push({
-          x: cx + (Math.random() - 0.5) * 24,
-          y: cy + (Math.random() - 0.5) * 24,
+          kind: isAsh ? 'ash' : 'spark',
+          x: cx + (Math.random() - 0.5) * 32,
+          y: cy + (Math.random() - 0.5) * 28,
           vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 0.85,
-          radius: 1.1 + Math.random() * 2.5,
-          alpha: 1,
-          maxAlpha: 0.75 + Math.random() * 0.25,
+          vy: Math.sin(angle) * speed - 0.7,
+          size: isAsh ? 1.1 + Math.random() * 1.2 : 0.65 + Math.random() * 0.65,
+          aspect: 0.5 + Math.random() * 0.5,
+          angle: Math.random() * Math.PI * 2,
+          spin: (Math.random() - 0.5) * 0.09,
+          alpha: 0.85,
+          maxAlpha: isAsh ? 0.42 : 0.78,
           phase: Math.random() * Math.PI * 2,
-          driftSpeed: 0.04,
-          hue: 28 + Math.random() * 22,
+          driftSpeed: 0.045,
+          seed: Math.random() * 10,
           life: 0,
-          maxLife: 48 + Math.random() * 52,
+          maxLife: 32 + Math.random() * 34,
           isBurst: true
         });
       }
@@ -111,11 +157,9 @@ export const GreatHallAtmosphere: React.FC<{
 
     resize();
     const embers: EmberParticle[] = Array.from({ length: particleCount }, () => spawnEmber(true));
-    let time = 0;
 
     const render = () => {
       if (!document.hidden) {
-        time += 0.013;
         ctx.clearRect(0, 0, width, height);
 
         if (burstQueueRef.current > 0) {
@@ -123,44 +167,42 @@ export const GreatHallAtmosphere: React.FC<{
           spawnBurstEmbers(embers);
         }
 
-        // Layered drifting highland mist along the lower floor
-        const mistOpacity = intensity === 'cinematic' ? 0.16 : 0.08;
-        for (let i = 0; i < 3; i++) {
-          const offsetX = Math.sin(time * (0.28 + i * 0.14) + i * 2.0) * (width * 0.18);
-          const cx = width * (0.25 + i * 0.25) + offsetX;
-          const cy = height * (0.96 - i * 0.07);
-          const rx = width * (0.42 + i * 0.08);
-          const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, rx);
-          grad.addColorStop(0, `rgba(214, 184, 132, ${mistOpacity})`);
-          grad.addColorStop(0.5, `rgba(139, 26, 36, ${mistOpacity * 0.36})`);
-          grad.addColorStop(1, 'rgba(14, 9, 8, 0)');
-          ctx.fillStyle = grad;
-          ctx.fillRect(0, height * 0.4, width, height * 0.6);
-        }
+        // Subtle linear floor hearth haze along the bottom edge (no circular mist blobs)
+        const floorHaze = ctx.createLinearGradient(0, height * 0.68, 0, height);
+        const hazeAlpha = intensity === 'cinematic' ? 0.13 : 0.06;
+        floorHaze.addColorStop(0, 'rgba(14, 9, 8, 0)');
+        floorHaze.addColorStop(0.58, `rgba(110, 44, 24, ${hazeAlpha * 0.42})`);
+        floorHaze.addColorStop(1, `rgba(168, 96, 46, ${hazeAlpha})`);
+        ctx.fillStyle = floorHaze;
+        ctx.fillRect(0, height * 0.68, width, height * 0.32);
 
-        // Floating hearth & burst embers
+        // Floating ash flecks, cooling cinders, and fine sparks
         for (let i = embers.length - 1; i >= 0; i--) {
           const p = embers[i];
           p.life += 1;
           p.phase += p.driftSpeed;
+          p.angle += p.spin;
 
           if (p.isBurst) {
-            p.vx *= 0.965;
-            p.vy = p.vy * 0.965 - 0.025;
+            p.vx *= 0.94;
+            p.vy = p.vy * 0.94 - 0.035;
             p.x += p.vx;
             p.y += p.vy;
           } else {
-            p.x += p.vx + Math.sin(p.phase) * 0.46;
+            const flutter =
+              Math.sin(p.phase) * 0.32 + Math.cos(p.phase * 2.15 + p.seed) * 0.16;
+            p.x += p.vx + flutter;
             p.y += p.vy;
           }
 
           const progress = p.life / p.maxLife;
-          const fadeIn = p.isBurst ? 1 : Math.min(1, progress * 5);
-          const fadeOut = Math.max(0, 1 - Math.max(0, (progress - 0.55) / 0.45));
-          const flicker = 0.76 + 0.24 * Math.sin(p.phase * 3.2);
+          const fadeIn = p.isBurst ? 1 : Math.min(1, progress * 6);
+          const fadeOut = Math.max(0, 1 - Math.max(0, (progress - 0.5) / 0.5));
+          const flicker =
+            p.kind === 'ash' ? 1 : 0.72 + 0.28 * Math.sin(p.phase * 3.8 + p.seed);
           p.alpha = p.maxAlpha * fadeIn * fadeOut * flicker;
 
-          if (p.life >= p.maxLife || p.y < -20 || p.x < -40 || p.x > width + 40) {
+          if (p.life >= p.maxLife || p.y < -20 || p.x < -30 || p.x > width + 30) {
             if (p.isBurst) {
               embers.splice(i, 1);
             } else {
@@ -169,31 +211,47 @@ export const GreatHallAtmosphere: React.FC<{
             continue;
           }
 
-          // Subtle upward heat streak for fast embers
-          if (p.isBurst || p.radius > 2.1) {
-            ctx.strokeStyle = `hsla(${p.hue + 6}, 95%, 64%, ${p.alpha * 0.35})`;
-            ctx.lineWidth = Math.max(0.8, p.radius * 0.55);
+          if (p.kind === 'spark') {
+            // Crisp hair-thin tapered spark streak aligned to motion (no halo orb)
+            const tailScale = p.isBurst ? 2.6 : 4.2;
+            const r = Math.round(238 - progress * 48);
+            const g = Math.round(182 - progress * 110);
+            const b = Math.round(104 - progress * 74);
+            ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${p.alpha})`;
+            ctx.lineWidth = p.size;
+            ctx.lineCap = 'round';
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
-            ctx.lineTo(p.x - p.vx * 3.2, p.y - p.vy * 3.2);
+            ctx.lineTo(p.x - p.vx * tailScale, p.y - p.vy * tailScale);
             ctx.stroke();
+          } else if (p.kind === 'cinder') {
+            // Tiny irregular cooling coal shard transitioning from ember orange -> cherry -> charcoal
+            const cool = Math.min(1, progress * 1.15);
+            const r = Math.round(218 - cool * 88);
+            const g = Math.round(124 - cool * 88);
+            const b = Math.round(52 - cool * 28);
+
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.angle);
+            ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${p.alpha})`;
+            ctx.beginPath();
+            ctx.moveTo(-p.size, -p.size * 0.4 * p.aspect);
+            ctx.lineTo(p.size * 0.85, -p.size * 0.65 * p.aspect);
+            ctx.lineTo(p.size * 0.95, p.size * 0.55 * p.aspect);
+            ctx.lineTo(-p.size * 0.65, p.size * 0.7 * p.aspect);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          } else {
+            // Tumbling matte charcoal / soot ash fleck
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.angle);
+            ctx.fillStyle = `rgba(154, 136, 118, ${p.alpha})`;
+            ctx.fillRect(-p.size * 0.65, -p.size * 0.35 * p.aspect, p.size * 1.3, p.size * 0.7 * p.aspect);
+            ctx.restore();
           }
-
-          // Warm outer halo
-          const halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius * 4.0);
-          halo.addColorStop(0, `hsla(${p.hue + 10}, 95%, 75%, ${p.alpha})`);
-          halo.addColorStop(0.35, `hsla(${p.hue}, 92%, 55%, ${p.alpha * 0.58})`);
-          halo.addColorStop(1, `hsla(${p.hue - 10}, 85%, 38%, 0)`);
-          ctx.fillStyle = halo;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.radius * 4.0, 0, Math.PI * 2);
-          ctx.fill();
-
-          // Bright ember core
-          ctx.fillStyle = `hsla(${p.hue + 15}, 100%, 88%, ${Math.min(1, p.alpha * 1.25)})`;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.radius * 0.65, 0, Math.PI * 2);
-          ctx.fill();
         }
       }
       animationId = window.requestAnimationFrame(render);
@@ -325,27 +383,13 @@ const FramedPortrait: React.FC<FramedPortraitProps> = ({
         style={{ transformOrigin: 'top center' }}
         className="relative flex flex-col items-center"
       >
-        {/* Torchlight Halo Behind Picture Frame */}
-        <motion.div
+        {/* Grounded Wall Shadow & Subtle Current-User Brass Rim */}
+        <div
           aria-hidden="true"
-          animate={
-            prefersReduced
-              ? undefined
-              : {
-                  opacity: isCurrentUser ? [0.5, 0.92, 0.5] : [0.2, 0.48, 0.2],
-                  scale: isCurrentUser ? [0.97, 1.1, 0.97] : [0.95, 1.05, 0.95]
-                }
-          }
-          transition={{
-            duration: 2.9 + (index % 3) * 0.4,
-            delay: entranceDelay + (index % 4) * 0.22,
-            repeat: Infinity,
-            ease: 'easeInOut'
-          }}
-          className={`pointer-events-none absolute -inset-1.5 rounded-[6px] blur-md ${
+          className={`pointer-events-none absolute inset-0 rounded-[4px] ${
             isCurrentUser
-              ? 'bg-[radial-gradient(circle,rgba(246,216,126,0.72)_0%,rgba(176,24,52,0.48)_58%,transparent_75%)]'
-              : 'bg-[radial-gradient(circle,rgba(216,180,94,0.42)_0%,rgba(139,26,36,0.25)_58%,transparent_75%)]'
+              ? 'shadow-[0_0_12px_rgba(216,180,94,0.38)]'
+              : 'shadow-[0_4px_10px_rgba(0,0,0,0.75)]'
           }`}
         />
 
@@ -582,21 +626,21 @@ export const TraitorsCinemaOverlay: React.FC<TraitorsCinemaOverlayProps> = ({
             className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(148,24,36,0.26)_0%,rgba(14,8,8,0.82)_56%,#050303_100%)]"
           />
 
-          {/* Twin Flickering Castle Wall Torches on Left & Right Edges */}
+          {/* Subtle Directional Stone-Wall Candlelight Wash on Left & Right Edges */}
           <motion.div
             aria-hidden="true"
-            animate={{ opacity: [0.32, 0.58, 0.38, 0.54, 0.32], scale: [1, 1.07, 0.98, 1.05, 1] }}
-            transition={{ duration: 3.1, repeat: Infinity, ease: 'easeInOut' }}
-            className="pointer-events-none absolute -left-24 top-1/4 w-72 h-96 rounded-full bg-[radial-gradient(circle,rgba(235,148,54,0.34)_0%,rgba(148,36,24,0.14)_48%,transparent_72%)] blur-2xl"
+            animate={{ opacity: [0.4, 0.65, 0.46, 0.6, 0.4] }}
+            transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
+            className="pointer-events-none absolute inset-y-0 left-0 w-36 sm:w-56 bg-gradient-to-r from-[#5C2312]/30 via-[#38140B]/10 to-transparent"
           />
           <motion.div
             aria-hidden="true"
-            animate={{ opacity: [0.38, 0.55, 0.3, 0.6, 0.38], scale: [1.03, 0.97, 1.06, 1, 1.03] }}
-            transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut' }}
-            className="pointer-events-none absolute -right-24 top-1/4 w-72 h-96 rounded-full bg-[radial-gradient(circle,rgba(235,148,54,0.34)_0%,rgba(148,36,24,0.14)_48%,transparent_72%)] blur-2xl"
+            animate={{ opacity: [0.46, 0.62, 0.38, 0.66, 0.46] }}
+            transition={{ duration: 3.9, repeat: Infinity, ease: 'easeInOut' }}
+            className="pointer-events-none absolute inset-y-0 right-0 w-36 sm:w-56 bg-gradient-to-l from-[#5C2312]/30 via-[#38140B]/10 to-transparent"
           />
 
-          {/* Cinematic Floating Embers, Radial Spark Bursts & Highland Mist */}
+          {/* Subtle Hearth Ash, Cinders & Sparks */}
           <GreatHallAtmosphere intensity="cinematic" burstSignal={burstSignal} />
 
           {/* Top Bar Controls (No Skip when mandatory) */}
@@ -735,15 +779,10 @@ export const TraitorsCinemaOverlay: React.FC<TraitorsCinemaOverlayProps> = ({
               transition={{ duration: 1.7, delay: 1.85, ease: [0.16, 1, 0.3, 1] }}
               className="relative w-40 h-40 sm:w-56 sm:h-56 mb-3 sm:mb-4 flex items-center justify-center"
             >
-              {/* Crimson & Gold Aura Behind Medallion */}
-              <motion.div
-                animate={{
-                  opacity: [0.45, 0.88, 0.5],
-                  scale: [0.95, 1.12, 0.97]
-                }}
-                transition={{ duration: 3.0, repeat: Infinity, ease: 'easeInOut' }}
+              {/* Restrained Deep Crimson Shadow Behind Medallion */}
+              <div
                 aria-hidden="true"
-                className="absolute inset-1 rounded-full bg-[radial-gradient(circle,rgba(176,24,52,0.58)_0%,rgba(232,190,82,0.26)_46%,transparent_72%)] blur-lg"
+                className="absolute inset-4 rounded-full bg-[radial-gradient(circle,rgba(120,18,34,0.36)_0%,rgba(18,8,8,0.45)_56%,transparent_76%)] blur-md"
               />
 
               <svg
