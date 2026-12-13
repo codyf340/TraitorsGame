@@ -1,0 +1,1037 @@
+import React, { useState, useRef, useEffect, useMemo } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { FeedPost, UserProfile, GameState, Story } from '../types';
+import { AvatarDisplay } from './AvatarDisplay';
+import { 
+  Heart, MessageCircle, Send, Plus, User, ArrowLeft, X, Eye, CheckCircle2,
+  Image as ImageIcon, Ghost, HelpCircle, ChevronRight, Pin, AlertCircle, Sparkles, MessageSquare, Home, Trash2
+} from 'lucide-react';
+
+interface Props {
+  posts: FeedPost[];
+  currentUser: UserProfile;
+  allUsers?: UserProfile[];
+  gameState?: GameState;
+  onPost: (content: string, image?: string, isAnonymous?: boolean, taggedUsers?: string[]) => void;
+  onDelete: (postId: string) => void;
+  onComment: (postId: string, content: string) => void;
+  onLike: (postId: string) => void;
+  onPatchState?: (updates: Partial<GameState> | ((prev: GameState) => Partial<GameState>)) => void;
+}
+
+const HouseFeed: React.FC<Props> = ({ posts, currentUser, allUsers = [], onPost, onLike, onComment, onDelete }) => {
+  const [isCreatePostOpen, setIsCreatePostOpen] = useState(false);
+  const [newPost, setNewPost] = useState('');
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [isAnonymous, setIsAnonymous] = useState(false);
+  const [taggedUsers, setTaggedUsers] = useState<string[]>([]);
+  const [isTagMenuOpen, setIsTagMenuOpen] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const [commentingPostId, setCommentingPostId] = useState<string | null>(null);
+  const [commentText, setCommentText] = useState('');
+  const [activeTab, setActiveTab] = useState<'all' | 'secrets' | 'photos'>('all');
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+
+  // Hardcoded mock stories for extra flavor and visuals!
+  const [stories, setStories] = useState<Story[]>([
+    {
+      id: 'story-1',
+      userId: allUsers[1]?.id || 'mock-id-1',
+      type: 'photo',
+      content: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&q=80&w=400',
+      timestamp: Date.now() - 3600000
+    },
+    {
+      id: 'story-2',
+      userId: allUsers[2]?.id || 'mock-id-2',
+      type: 'photo',
+      content: 'https://images.unsplash.com/photo-1502082553048-f009c37129b9?auto=format&fit=crop&q=80&w=400',
+      timestamp: Date.now() - 7200000
+    }
+  ]);
+  const [isCreateStoryOpen, setIsCreateStoryOpen] = useState(false);
+  const [storyImage, setStoryImage] = useState<string | null>(null);
+  const storyFileInputRef = useRef<HTMLInputElement>(null);
+
+  const [viewingStoryUserId, setViewingStoryUserId] = useState<string | null>(null);
+  const [viewingStoryIndex, setViewingStoryIndex] = useState(0);
+  
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+  const [isSecretRuleOpen, setIsSecretRuleOpen] = useState(false);
+  
+  const [lastReadTime, setLastReadTime] = useState(Date.now());
+
+  // Filtered Posts
+  const filteredPosts = useMemo(() => {
+    return posts.filter(post => {
+      if (activeTab === 'secrets') return post.userId === 'anonymous';
+      if (activeTab === 'photos') return !!post.image;
+      return true;
+    });
+  }, [posts, activeTab]);
+
+  // Notifications calculation
+  const notifications = useMemo(() => {
+    const notifs: any[] = [];
+    posts.forEach(post => {
+      if (post.taggedUsers?.includes(currentUser.id) && post.userId !== currentUser.id) {
+        notifs.push({
+          id: `tag-${post.id}`,
+          type: 'tag',
+          postId: post.id,
+          userId: post.userId,
+          username: post.username,
+          userAvatar: post.userAvatar,
+          timestamp: post.timestamp,
+        });
+      }
+
+      if (post.userId === currentUser.id) {
+        post.likes.forEach(likeUserId => {
+          if (likeUserId !== currentUser.id) {
+            const user = allUsers.find(u => u.id === likeUserId);
+            if (user) {
+              notifs.push({
+                id: `like-${post.id}-${likeUserId}`,
+                type: 'like',
+                postId: post.id,
+                userId: user.id,
+                username: user.username,
+                userAvatar: user.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${user.username}`,
+                timestamp: post.timestamp,
+              });
+            }
+          }
+        });
+        post.comments.forEach(comment => {
+          if (comment.userId !== currentUser.id) {
+            notifs.push({
+              id: `comment-${post.id}-${comment.id}`,
+              type: 'comment',
+              postId: post.id,
+              userId: comment.userId,
+              username: comment.username,
+              userAvatar: comment.userAvatar,
+              timestamp: comment.timestamp,
+              content: comment.content,
+            });
+          }
+        });
+      }
+    });
+    return notifs.sort((a, b) => b.timestamp - a.timestamp);
+  }, [posts, currentUser.id, allUsers]);
+
+  const unreadCount = notifications.filter(n => n.timestamp > lastReadTime).length;
+
+  // Story System processing
+  const activeStories = stories.filter(s => Date.now() - s.timestamp < 24 * 60 * 60 * 1000);
+  const groupedStories = activeStories.reduce((acc, story) => {
+    if (!acc[story.userId]) acc[story.userId] = [];
+    acc[story.userId].push(story);
+    return acc;
+  }, {} as Record<string, Story[]>);
+
+  const usersWithStories = Object.keys(groupedStories).map(userId => allUsers.find(u => u.id === userId)).filter(Boolean) as UserProfile[];
+  const currentUserStories = groupedStories[currentUser.id] || [];
+
+  const handleStoryImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      if (file) {
+          const reader = new FileReader();
+          reader.onload = (e) => setStoryImage(e.target?.result as string);
+          reader.readAsDataURL(file);
+      }
+  };
+
+  const handleStorySubmit = () => {
+    if (storyImage) {
+      const newStory: Story = {
+        id: `story-${Date.now()}`,
+        userId: currentUser.id,
+        type: 'photo',
+        content: storyImage,
+        timestamp: Date.now()
+      };
+      setStories(prev => [newStory, ...prev]);
+      setIsCreateStoryOpen(false);
+      setStoryImage(null);
+    }
+  };
+
+  const currentViewingStories = viewingStoryUserId ? groupedStories[viewingStoryUserId] || [] : [];
+  const currentStory = currentViewingStories[viewingStoryIndex];
+
+  const handleNextStory = () => {
+    if (viewingStoryIndex < currentViewingStories.length - 1) {
+      setViewingStoryIndex(viewingStoryIndex + 1);
+    } else {
+      const currentIndex = usersWithStories.findIndex(u => u.id === viewingStoryUserId);
+      if (currentIndex !== -1 && currentIndex < usersWithStories.length - 1) {
+        setViewingStoryUserId(usersWithStories[currentIndex + 1].id);
+        setViewingStoryIndex(0);
+      } else {
+        setViewingStoryUserId(null);
+      }
+    }
+  };
+
+  const handlePrevStory = () => {
+    if (viewingStoryIndex > 0) {
+      setViewingStoryIndex(viewingStoryIndex - 1);
+    } else {
+      const currentIndex = usersWithStories.findIndex(u => u.id === viewingStoryUserId);
+      if (currentIndex > 0) {
+        const prevUser = usersWithStories[currentIndex - 1];
+        setViewingStoryUserId(prevUser.id);
+        setViewingStoryIndex(groupedStories[prevUser.id].length - 1);
+      } else {
+        setViewingStoryUserId(null);
+      }
+    }
+  };
+
+  useEffect(() => {
+    if (viewingStoryUserId && currentStory) {
+      const timer = setTimeout(() => {
+        handleNextStory();
+      }, 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [viewingStoryUserId, viewingStoryIndex, currentStory]);
+
+  const formatTime = (timestamp: number) => {
+    const date = new Date(timestamp);
+    const now = new Date();
+    const diff = (now.getTime() - date.getTime()) / 1000;
+
+    if (diff < 60) return 'JUST NOW';
+    if (diff < 3600) return `${Math.floor(diff / 60)}M AGO`;
+    if (diff < 86400) return `${Math.floor(diff / 3600)}H AGO`;
+    return `${Math.floor(diff / 86400)}D AGO`;
+  };
+
+  const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      if (file) {
+          const reader = new FileReader();
+          reader.onload = (e) => setSelectedImage(e.target?.result as string);
+          reader.readAsDataURL(file);
+      }
+  };
+
+  const handleSubmit = () => {
+    if (newPost.trim() || selectedImage) {
+      onPost(newPost, selectedImage || undefined, isAnonymous, taggedUsers);
+      setNewPost('');
+      setSelectedImage(null);
+      setIsAnonymous(false);
+      setTaggedUsers([]);
+      setIsCreatePostOpen(false);
+    }
+  };
+
+  return (
+    <div className="flex justify-center w-full font-sans text-[#030b17] bg-[#f2efe6] min-h-[100dvh] relative overflow-x-hidden">
+      
+      {/* Visual Corkboard Grid Lines Backdrop */}
+      <div className="absolute inset-0 opacity-[0.04] pointer-events-none z-0" 
+           style={{ backgroundImage: "linear-gradient(#030b17 2px, transparent 2px), linear-gradient(90deg, #030b17 2px, transparent 2px)", backgroundSize: "32px 32px" }}>
+      </div>
+
+      <div className="w-full max-w-md bg-transparent relative flex flex-col mx-auto md:border-x-[4px] md:border-[#030b17] min-h-[100dvh]">
+        
+        {/* RETRO NEWSPAPER HEADLINE COVER */}
+        <div className="sticky top-0 z-40 bg-[#Fdfbf7] border-b-[4px] border-[#030b17] shadow-[0_4px_0_#030b17]">
+          
+          {/* Top Stamp Header Banner */}
+          <div className="bg-[#E84855] text-white py-1 px-4 text-center font-black text-[10px] tracking-[0.25em] uppercase border-b-[2px] border-[#030b17]">
+            🚨 UNFILTERED REALITY FEED • UPDATING LIVE 🚨
+          </div>
+
+          <div className="flex justify-between items-center px-4 py-3 bg-[#FFD166] relative overflow-hidden">
+            
+            {/* Playful diagonal background stripe */}
+            <div className="absolute top-0 -left-12 w-48 h-20 bg-white/25 transform -skew-x-12 pointer-events-none" />
+
+            <div className="flex items-center gap-2 relative z-10">
+              <span className="text-3xl">🎦</span>
+              <div className="flex flex-col">
+                <h1 className="text-2xl font-black tracking-tighter uppercase text-[#030b17] transform -rotate-1 skew-x-1">
+                  The Daily Leak
+                </h1>
+                <span className="text-[9px] font-black tracking-widest text-[#030b17]/70 uppercase leading-none mt-0.5">
+                  THE HOUSE bulletin board
+                </span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 relative z-10">
+              
+              {/* Alert Mode Switch Box */}
+              <button 
+                onClick={() => setIsSecretRuleOpen(true)}
+                className="w-10 h-10 bg-[#FF70A6] border-2 border-[#030b17] shadow-[2px_2px_0_#030b17] flex items-center justify-center hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none active:scale-90 transition-all text-[#030b17]"
+              >
+                <HelpCircle size={22} strokeWidth={2.5} />
+              </button>
+
+              <button 
+                onClick={() => {
+                  setIsNotificationsOpen(true);
+                  setLastReadTime(Date.now());
+                }}
+                className="relative w-10 h-10 bg-[#00E5FF] border-2 border-[#030b17] shadow-[2px_2px_0_#030b17] flex items-center justify-center hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none active:scale-90 transition-all text-[#030b17]"
+                aria-label="Activity Alerts"
+              >
+                <Heart size={20} strokeWidth={2.5} className="animate-pulse" />
+                {unreadCount > 0 && (
+                  <span className="absolute -top-1.5 -right-1.5 bg-[#E84855] text-white text-[9px] font-black w-5 h-5 rounded-none border-[2px] border-[#030b17] flex items-center justify-center animate-bounce">
+                    {unreadCount}
+                  </span>
+                )}
+              </button>
+            </div>
+          </div>
+
+          {/* Washi-Tape Gossip Categories Filter */}
+          <div className="flex divide-x-2 divide-[#030b17] border-t-[2px] border-[#030b17] bg-[#Fdfbf7]">
+            <button 
+              onClick={() => setActiveTab('all')}
+              className={`flex-1 py-2 text-xs font-black tracking-wider uppercase transition-colors ${activeTab === 'all' ? 'bg-[#FF006E] text-white' : 'text-[#030b17] hover:bg-[#FFD166]/30'}`}
+            >
+              📣 Feed (All)
+            </button>
+            <button 
+              onClick={() => setActiveTab('secrets')}
+              className={`flex-1 py-2 text-xs font-black tracking-wider uppercase transition-colors ${activeTab === 'secrets' ? 'bg-[#8338EC] text-white' : 'text-[#030b17] hover:bg-[#FFD166]/30'}`}
+            >
+              🕵️‍♂️ Secrets Only
+            </button>
+            <button 
+              onClick={() => setActiveTab('photos')}
+              className={`flex-1 py-2 text-xs font-black tracking-wider uppercase transition-colors ${activeTab === 'photos' ? 'bg-[#06D6A0] text-[#030b17]' : 'text-[#030b17] hover:bg-[#FFD166]/30'}`}
+            >
+              📸 Polaroids
+            </button>
+          </div>
+        </div>
+
+        {/* Scrollable Corkboard Feed Content */}
+        <div className="flex-1 overflow-y-auto pb-[200px] sm:pb-28 px-4 pt-4 no-scrollbar space-y-8 z-10">
+          
+          {/* STORIES: "HANGING PHOTO ROPE" SECTION */}
+          <div className="relative bg-[#Fdfbf7] p-3 border-[3px] border-[#030b17] shadow-[4px_4px_0_#030b17] overflow-hidden transform -rotate-1 rounded-none">
+            
+            {/* Red Pin/Tape anchors */}
+            <div className="absolute -top-1 left-4 w-8 h-3 bg-[#E84855] border-x-2 border-b-2 border-[#030b17] transform -rotate-3" />
+            <div className="absolute -top-1 right-4 w-8 h-3 bg-[#E84855] border-x-2 border-b-2 border-[#030b17] transform rotate-3" />
+
+            <div className="text-[10px] font-black uppercase text-[#030b17] mb-2 tracking-widest text-center flex items-center justify-center gap-1">
+              <span>🧵 CAMERA REELS (24H STREAKS)</span>
+            </div>
+
+            <div className="flex gap-4 overflow-x-auto pb-1 pt-1 no-scrollbar pr-2">
+              
+              {/* Creator story card */}
+              <div 
+                className="flex flex-col items-center gap-1 cursor-pointer shrink-0 group" 
+                onClick={() => {
+                  if (currentUserStories.length > 0) {
+                    setViewingStoryUserId(currentUser.id);
+                    setViewingStoryIndex(0);
+                  } else {
+                    setIsCreateStoryOpen(true);
+                  }
+                }}
+              >
+                <div className="relative bg-white p-1.5 border-[2px] border-[#030b17] shadow-[2px_2px_0_#030b17] transform -rotate-2 group-hover:rotate-0 transition-transform">
+                  <div className="w-14 h-14 bg-[#f2efe6] border border-[#030b17] overflow-hidden relative">
+                    {currentUserStories.length > 0 ? (
+                      <img src={currentUserStories[0].content} className="w-full h-full object-cover" alt="Story" />
+                    ) : (
+                      <AvatarDisplay user={currentUser} className="w-full h-full object-cover" />
+                    )}
+                    
+                    {/* Add bubble sign */}
+                    {currentUserStories.length === 0 && (
+                      <div className="absolute inset-0 bg-[#030b17]/10 flex items-center justify-center">
+                        <Plus size={20} className="text-[#030b17] stroke-[3.5]" />
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <span className="text-[10px] font-black tracking-tight text-[#030b17] uppercase mt-1">
+                  + ADD STORY
+                </span>
+              </div>
+
+              {/* Other houseguests story reels */}
+              {usersWithStories.map((u, i) => (
+                <div 
+                  key={u.id} 
+                  className="flex flex-col items-center gap-1 cursor-pointer shrink-0 group" 
+                  onClick={() => {
+                    setViewingStoryUserId(u.id);
+                    setViewingStoryIndex(0);
+                  }}
+                >
+                  <div className={`relative bg-white p-1.5 border-[2px] border-[#030b17] shadow-[2px_2px_0_#030b17] transition-all transform hover:scale-105 ${i % 2 === 0 ? 'rotate-2' : '-rotate-3'}`}>
+                    <div className="w-14 h-14 bg-zinc-200 border border-[#030b17] overflow-hidden relative">
+                      <img src={groupedStories[u.id][0].content} className="w-full h-full object-cover" alt={u.username} />
+                      <div className="absolute top-0.5 right-0.5 w-2.5 h-2.5 bg-[#FF006E] border border-[#030b17]" />
+                    </div>
+                  </div>
+                  <span className="text-[10px] font-bold text-[#030b17]/80 truncate max-w-[64px] text-center uppercase">
+                    {u.username}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* MAIN POSTS: BULLETIN POLAROID GRID & SCRAPS */}
+          <div className="space-y-10">
+            {filteredPosts.length === 0 ? (
+              <div className="py-16 text-center bg-white border-[3px] border-[#030b17] shadow-[4px_4px_0_#030b17] p-6 relative rounded-none flex flex-col items-center">
+                <span className="text-4xl mb-3 animate-[bounce_1.5s_infinite]">📭</span>
+                <h3 className="text-lg font-black uppercase text-[#030b17] tracking-tight">The board is clean!</h3>
+                <p className="text-xs text-[#030b17]/60 mt-1 max-w-[240px]">No gossip matches the active tags. Break the silence and drop a scandal!</p>
+              </div>
+            ) : (
+              filteredPosts.map((post, postIndex) => {
+                const isMyPost = post.userId === currentUser.id;
+                const matchesAnonymous = post.userId === 'anonymous';
+                const isCreator = post.userId === currentUser.id || post.authorId === currentUser.id;
+                const isAdmin = currentUser.role === 'admin';
+                const hoursSincePosting = (Date.now() - post.timestamp) / (1000 * 60 * 60);
+                const canDelete = isAdmin || (isCreator && hoursSincePosting <= 3);
+                
+                // Rotations mapped based on post indexes to make the layout feel organic, like physical sticky clips
+                const rotationClasses = [
+                  'rotate-1 hover:rotate-0',
+                  '-rotate-1.5 hover:rotate-0',
+                  'rotate-2 hover:rotate-1',
+                  '-rotate-1 hover:rotate-0'
+                ];
+                const cardRot = rotationClasses[postIndex % rotationClasses.length];
+
+                return (
+                  <motion.article 
+                    key={post.id} 
+                    initial={{ opacity: 0, y: 15 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: postIndex * 0.05 }}
+                    className={`relative bg-white border-[4px] border-[#030b17] p-4 pt-6 shadow-[8px_8px_0_#030b17] ${cardRot} transition-all duration-200`}
+                  >
+                    
+                    {/* Retro pushpin icon at top center of photo */}
+                    <div className="absolute -top-3 left-1/2 -translate-x-1/2 text-xl drop-shadow-[2px_2px_0_#030b17] z-20">
+                      📌
+                    </div>
+
+                    {/* Washi Sticker Badge overlays for extra vibe */}
+                    {matchesAnonymous ? (
+                      <div className="absolute -top-3 -left-2 bg-[#8338EC] text-white text-[10px] font-black px-2 py-0.5 border-[2px] border-[#030b17] shadow-[2px_2px_0_#030b17] transform -rotate-6 z-20 uppercase tracking-widest flex items-center gap-1">
+                        <Ghost size={12} className="text-white" />
+                        SECRET CONSPIRACY
+                      </div>
+                    ) : post.likes.length >= 3 ? (
+                      <div className="absolute -top-3 -left-2 bg-[#FF006E] text-white text-[10px] font-black px-2 py-0.5 border-[2px] border-[#030b17] shadow-[2px_2px_0_#030b17] transform -rotate-6 z-20 uppercase tracking-widest flex items-center gap-1">
+                        <Sparkles size={12} className="text-white" />
+                        🔥 HOT GOSSIP
+                      </div>
+                    ) : (
+                      <div className="absolute -top-3 -left-2 bg-[#06D6A0] text-[#030b17] text-[9px] font-black px-2 py-0.5 border-[2px] border-[#030b17] shadow-[2px_2px_0_#030b17] transform -rotate-6 z-20 uppercase tracking-widest">
+                        🔴 BOARD NOTICE
+                      </div>
+                    )}
+
+                    {/* Post Author Bar */}
+                    <div className="flex items-center justify-between pb-3.5 mb-3 border-b-2 border-dashed border-[#030b17]/20">
+                      
+                      <div className="flex items-center gap-2">
+                        <div className="relative">
+                          <AvatarDisplay 
+                            user={{ 
+                              avatar: matchesAnonymous ? 'https://api.dicebear.com/7.x/bottts/svg?seed=anonymous' : post.userAvatar, 
+                              username: post.username 
+                            }}
+                            className="w-9 h-9 rounded-none border-[2px] border-[#030b17] bg-[#FFD166] object-cover" 
+                          />
+                        </div>
+
+                        <div className="flex flex-col leading-none">
+                          <div className="flex items-center gap-1">
+                            <span className="font-extrabold text-xs uppercase tracking-tight text-[#030b17]">
+                              {matchesAnonymous ? 'ANONYMOUS_HUEST' : post.username}
+                            </span>
+                            {!matchesAnonymous && <CheckCircle2 size={11} className="text-[#00E5FF] fill-[#030b17]" strokeWidth={3} />}
+                          </div>
+                          <span className="text-[9px] font-black text-[#030b17]/50 mt-1 uppercase tracking-wider block">
+                            {formatTime(post.timestamp)}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Tag badges & Delete button container */}
+                      <div className="flex items-center gap-2">
+                        {post.taggedUsers && post.taggedUsers.length > 0 && (
+                          <div className="text-[8px] bg-[#FF70A6] text-[#030b17] font-black px-1.5 py-0.5 border border-[#030b17]">
+                            TAGGED: {post.taggedUsers.length}
+                          </div>
+                        )}
+
+                        {canDelete && (
+                          <div className="flex items-center">
+                            {confirmDeleteId === post.id ? (
+                              <div className="flex items-center gap-1 bg-[#E84855] p-1 border border-[#030b17] shadow-[2px_2px_0_#030b17] animate-in zoom-in duration-100">
+                                <span className="text-[7.5px] font-black text-white uppercase px-1">SURE?</span>
+                                <button
+                                  onClick={() => {
+                                    onDelete(post.id);
+                                    setConfirmDeleteId(null);
+                                  }}
+                                  className="bg-[#06D6A0] text-[#030b17] text-[8px] font-black px-1 border border-[#030b17] hover:bg-white transition-colors cursor-pointer"
+                                >
+                                  YES
+                                </button>
+                                <button
+                                  onClick={() => setConfirmDeleteId(null)}
+                                  className="bg-white text-[#030b17] text-[8px] font-black px-1 border border-[#030b17] hover:bg-neutral-100 transition-colors cursor-pointer"
+                                >
+                                  NO
+                                </button>
+                              </div>
+                            ) : (
+                              <button
+                                onClick={() => setConfirmDeleteId(post.id)}
+                                className="bg-[#E84855] text-white p-1.5 border border-[#030b17] hover:bg-white hover:text-[#E84855] transition-all flex items-center gap-1 group/del shadow-[2px_2px_0_#030b17] active:translate-y-0.5 active:shadow-[1px_1px_0_#030b17] cursor-pointer"
+                                title={isAdmin ? "Delete Post (Admin Privileges)" : `Delete Post (${Math.ceil(3 - hoursSincePosting)}h limit)`}
+                              >
+                                <Trash2 size={11} strokeWidth={3} />
+                                {isCreator && !isAdmin && (
+                                  <span className="text-[8px] font-black uppercase tracking-tighter">
+                                    {Math.round((3 - hoursSincePosting) * 60) > 60 
+                                      ? `${Math.floor(3 - hoursSincePosting)}h left` 
+                                      : `${Math.max(1, Math.round((3 - hoursSincePosting) * 60))}m left`}
+                                  </span>
+                                )}
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Polaroid Styled Post Image */}
+                    {post.image && (
+                      <div className="relative bg-white border-[3px] border-[#030b17] p-2 pb-8 mb-4 shadow-[4px_4px_0_#030b17] transform rotate-1">
+                        <div className="aspect-[4/3] bg-neutral-100 border border-[#030b17] overflow-hidden">
+                          <img src={post.image} className="w-full h-full object-cover" alt="Tabloid leak screenshot" />
+                        </div>
+                        {/* Polaroid handwritten marker style annotation */}
+                        <div className="absolute bottom-1.5 left-3 right-3 text-center text-[10px] font-black uppercase text-[#030b17]/80 tracking-widest font-mono">
+                          🕵️‍♂️ SCREEN_SHOT_FEED #0{postIndex + 1}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Post content in funny speech bubble layout */}
+                    <div className="relative bg-[#fbd0df]/30 p-3.5 border-l-4 border-[#FF006E] mb-4">
+                      
+                      <p className="text-sm font-semibold text-[#030b17]/90 leading-relaxed tracking-tight whitespace-pre-wrap">
+                        {post.content}
+                      </p>
+
+                      {/* Render tagged users listed out nicely inside caption as cartoon stamps */}
+                      {post.taggedUsers && post.taggedUsers.length > 0 && (
+                        <div className="mt-3 flex flex-wrap gap-1 items-center border-t border-[#030b17]/10 pt-2 text-[10px] font-black text-[#030b17]">
+                          <span className="text-[#030b17]/40 uppercase text-[9px]">TAGGED:</span>
+                          {post.taggedUsers.map(userId => {
+                            const u = allUsers.find(a => a.id === userId);
+                            return u ? (
+                              <span key={userId} className="bg-[#00E5FF] px-1 px-1.5 border border-[#030b17] text-[9px] uppercase tracking-tighter">
+                                @{u.username}
+                              </span>
+                            ) : null;
+                          })}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Tactile interaction actions */}
+                    <div className="flex items-center justify-between border-t border-dashed border-[#030b17]/30 pt-3.5 mt-2">
+                      
+                      <div className="flex items-center gap-2">
+                        {/* Chunky Pop Reaction Button */}
+                        <button 
+                          onClick={() => onLike(post.id)} 
+                          className={`flex items-center gap-2 h-9 px-3 border-[2px] border-[#030b17] shadow-[2px_2px_0_#030b17] active:scale-90 hover:translate-y-[1px] hover:shadow-none transition-all ${post.likes.includes(currentUser.id) ? 'bg-[#FF006E] text-white' : 'bg-white text-[#030b17] hover:bg-[#FFD166]/10'}`}
+                        >
+                          <Heart size={16} strokeWidth={3} className={post.likes.includes(currentUser.id) ? "fill-white" : ""} />
+                          <span className="text-[11px] font-black tracking-widest uppercase">
+                            LIKE ({post.likes.length})
+                          </span>
+                        </button>
+
+                        <button 
+                          onClick={() => setCommentingPostId(commentingPostId === post.id ? null : post.id)} 
+                          className="flex items-center gap-2 h-9 px-3 bg-white border-[2px] border-[#030b17] shadow-[2px_2px_0_#030b17] text-[#030b17] hover:bg-[#00E5FF]/20 hover:shadow-none hover:translate-y-[1px] active:scale-95 transition-all"
+                        >
+                          <MessageCircle size={16} strokeWidth={2.5} />
+                          <span className="text-[11px] font-black tracking-widest uppercase">
+                            GOSSIP ({post.comments.length})
+                          </span>
+                        </button>
+                      </div>
+
+                      {/* Secret Stamp Stamp visual if Anonymous Spill */}
+                      {matchesAnonymous && (
+                        <div className="border-[2px] border-[#E84855]/60 text-[#E84855]/70 font-mono text-[9px] font-black py-0.5 px-2 tracking-widest rotate-6 select-none border-dashed uppercase">
+                          CONFIDENTIALITY APPLIED
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Dynamic expansion of Comments board */}
+                    <AnimatePresence>
+                      {commentingPostId === post.id && (
+                        <motion.div 
+                          className="border-t-[3px] border-[#030b17] mt-4 pt-4 space-y-3 bg-[#f2efe6]/40 p-3"
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: 'auto' }}
+                          exit={{ opacity: 0, height: 0 }}
+                        >
+                          <h4 className="text-[10px] font-black uppercase text-[#030b17]/60 tracking-wider">
+                            💬 LEAK_STREAM CHANCE DISCLOSURES:
+                          </h4>
+                          
+                          {post.comments.length === 0 ? (
+                            <p className="text-[11px] italic font-black text-[#030b17]/40 uppercase tracking-tight py-1">
+                              No whistleblowers on this leak yet...
+                            </p>
+                          ) : (
+                            <div className="space-y-2.5 max-h-48 overflow-y-auto pr-1 no-scrollbar">
+                              {post.comments.map(comment => (
+                                <div key={comment.id} className="bg-white border-2 border-[#030b17] p-2 text-xs flex gap-2">
+                                  <div className="shrink-0">
+                                    <AvatarDisplay user={{ avatar: comment.userAvatar, username: comment.username }} className="w-5.5 h-5.5 rounded-none border border-[#030b17]" />
+                                  </div>
+                                  <div className="flex-1 leading-normal">
+                                    <span className="font-extrabold uppercase text-[9px] text-[#FF006E] tracking-tight block">
+                                      {comment.username}:
+                                    </span>
+                                    <span className="text-[#030b17] text-[11px] font-medium leading-relaxed block mt-0.5">
+                                      {comment.content}
+                                    </span>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+
+                          {/* Fast Add Comment Box Form */}
+                          <div className="flex gap-2 items-center border-t-2 border-[#030b17]/10 pt-3">
+                            <input 
+                              type="text"
+                              placeholder="WHISPER SOME RESPONSE OR TEA..."
+                              value={commentText}
+                              onChange={(e) => setCommentText(e.target.value)}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter' && commentText.trim()) {
+                                  onComment(post.id, commentText.trim());
+                                  setCommentText('');
+                                }
+                              }}
+                              className="flex-1 bg-white border-[2px] border-[#030b17] px-3 py-1.5 text-xs text-[#030b17] font-semibold placeholder:text-[#030b17]/40 outline-none focus:bg-[#FFD166]/10"
+                            />
+                            <button 
+                              onClick={() => {
+                                if (commentText.trim()) {
+                                  onComment(post.id, commentText.trim());
+                                  setCommentText('');
+                                }
+                              }}
+                              className="bg-[#00E5FF] border-[2px] border-[#030b17] px-3 h-8.5 font-black text-[10px] tracking-widest uppercase shadow-[2px_2px_0_#030b17] hover:translate-y-[1px] hover:shadow-none transition-all"
+                            >
+                              SEND
+                            </button>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+
+                  </motion.article>
+                );
+              })
+            )}
+          </div>
+        </div>
+
+        {/* BOTTOM STICKY FLOATING MULTICOLOR MENU */}
+        <div className="fixed sm:absolute bottom-[76px] sm:bottom-0 left-0 right-0 sm:left-auto sm:right-auto w-[calc(100%-2rem)] mx-auto sm:w-full max-w-md bg-[#Fdfbf7] border-[4px] sm:border-0 sm:border-t-[4px] border-[#030b17] rounded-xl sm:rounded-none px-5 py-2.5 pb-safe z-40 shadow-[4px_4px_0_#030b17] sm:shadow-[0_-4px_0_#030b17]/10">
+          <div className="flex justify-between items-center max-w-sm mx-auto">
+            
+            {/* Active Feed Indicator */}
+            <div className="flex flex-col items-center">
+              <button className="text-[#030b17] w-12 h-12 bg-[#FFD166] border-[3px] border-[#030b17] flex items-center justify-center shadow-[3px_3px_0_#030b17] rounded-none hover:scale-105 active:scale-95 transition-all">
+                <Home size={22} strokeWidth={3} />
+              </button>
+              <span className="text-[8px] font-black text-[#030b17] mt-1.5 uppercase tracking-widest">FEED</span>
+            </div>
+
+            {/* Giant Centered Spill GOSSIP + POST Button */}
+            <div className="flex flex-col items-center -translate-y-3.5 relative z-50">
+              <button 
+                onClick={() => setIsCreatePostOpen(true)}
+                className="w-16 h-16 bg-[#FF006E] border-[4px] border-[#030b17] flex items-center justify-center shadow-[4px_4px_0_#030b17] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none active:scale-95 transition-all relative group"
+                aria-label="New Post Spill Request"
+              >
+                <div className="absolute top-0.5 right-0.5 text-xs animate-[bounce_3s_infinite]">🚨</div>
+                <Plus size={34} strokeWidth={4} className="text-white" />
+              </button>
+              <span className="text-[9px] font-black text-[#FF006E] mt-1.5 tracking-wider uppercase drop-shadow-[1px_1px_0_white]">HOUSE FEED</span>
+            </div>
+
+            {/* Rules badge modal trigger */}
+            <div className="flex flex-col items-center">
+              <button 
+                onClick={() => setIsSecretRuleOpen(true)}
+                className="text-[#030b17] w-12 h-12 bg-[#06D6A0] border-[3px] border-[#030b17] flex items-center justify-center shadow-[3px_3px_0_#030b17] rounded-none hover:scale-105 active:scale-95 transition-all"
+              >
+                <AlertCircle size={22} strokeWidth={3} />
+              </button>
+              <span className="text-[8px] font-black text-[#030b17] mt-1.5 uppercase tracking-widest">DOS_DONT</span>
+            </div>
+
+          </div>
+        </div>
+
+        {/* 📋 HOUSE RULES SHEET SLIDE UP */}
+        <AnimatePresence>
+          {isSecretRuleOpen && (
+            <motion.div 
+              initial={{ y: '100%' }} 
+              animate={{ y: 0 }} 
+              exit={{ y: '100%' }}
+              className="absolute inset-0 bg-[#f2efe6] border-[6px] border-[#030b17] z-[150] flex flex-col p-5"
+            >
+              <div className="flex justify-between items-center mb-6 pb-4 border-b-[4px] border-double border-[#030b17]">
+                <h3 className="text-2xl font-black uppercase text-[#030b17] tracking-tighter">📋 LAWS OF THE FEED</h3>
+                <button 
+                  onClick={() => setIsSecretRuleOpen(false)}
+                  className="w-11 h-11 bg-[#E84855] border-[3px] border-[#030b17] text-white flex items-center justify-center shadow-[3px_3px_0_#030b17] hover:translate-y-[1px] hover:shadow-none font-bold"
+                >
+                  <X size={20} strokeWidth={3} />
+                </button>
+              </div>
+
+              <div className="flex-1 space-y-5 overflow-y-auto no-scrollbar pb-6 text-[#030b17]">
+                
+                <div className="bg-white border-[3px] border-[#030b17] p-4 text-xs shadow-[4px_4px_0_#030b17]">
+                  <span className="font-black text-xs text-[#FF006E] uppercase block mb-1">🕵️‍♂️ 1. ANONYMITY SECURITY</span>
+                  Undercover leaks are allowed! Hit "SPELL ANONYMOUSLY" tag to disguise your identity as a mystery guest. Perfect for framing other candidates!
+                </div>
+
+                <div className="bg-white border-[3px] border-[#030b17] p-4 text-xs shadow-[4px_4px_0_#030b17]">
+                  <span className="font-black text-xs text-[#00E5FF] uppercase block mb-1">📸 2. POLAROID LEAKS</span>
+                  Snap screenshots or submit snapshots onto the bullet board. Highly interactive visual assets gain 2x social clout inside the game metrics!
+                </div>
+
+                <div className="bg-[#FFD166] border-[3px] border-[#030b17] p-4 text-xs shadow-[4px_4px_0_#030b17] font-bold">
+                  <span className="font-black text-xs text-[#030b17] block mb-1 uppercase">🚨 IMPORTANT COMPLIANCE NOTICE</span>
+                  Houseguest leaks are simulated for reality challenge purposes. No external terms of privacy are breached. Proceed to frame & expose your target candidate alliances cleanly!
+                </div>
+
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* ✍️ CREATE POST TABLOID OVERLAY */}
+        <AnimatePresence>
+          {isCreatePostOpen && (
+            <motion.div 
+              initial={{ y: '100%' }} 
+              animate={{ y: 0 }} 
+              exit={{ y: '100%' }}
+              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+              className="absolute inset-0 bg-[#Fdfbf7] z-[120] flex flex-col border-[6px] border-[#030b17]"
+            >
+              
+              {/* Halftone pop pattern overlay */}
+              <div className="absolute inset-0 opacity-[0.03] pointer-events-none z-0" 
+                   style={{ backgroundImage: "radial-gradient(circle, #000000 1.5px, transparent 1.5px)", backgroundSize: "16px 16px" }}></div>
+
+              <div className="flex items-center justify-between p-4 border-b-[5px] border-[#030b17] bg-[#FFD166] shadow-[0_4px_0_#030b17] sticky top-0 z-[125] relative">
+                <button 
+                  onClick={() => setIsCreatePostOpen(false)} 
+                  className="w-12 h-12 bg-white flex items-center justify-center border-[3px] border-[#030b17] shadow-[3px_3px_0_#030b17] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none transition-all active:scale-95"
+                >
+                  <ArrowLeft size={18} className="text-[#030b17]" strokeWidth={3} />
+                </button>
+                <h2 className="text-xl font-black text-[#030b17] uppercase transform -rotate-1 tracking-tighter">
+                  SPILL FRESH SCANDAL
+                </h2>
+                <button 
+                  onClick={handleSubmit} 
+                  disabled={!newPost.trim() && !selectedImage}
+                  className="bg-[#00E5FF] border-[3px] border-[#030b17] text-[#030b17] px-5 py-2 font-black text-xs tracking-widest uppercase hover:translate-y-[1px] shadow-[3px_3px_0_#030b17] hover:shadow-none disabled:opacity-50"
+                >
+                  LEAK
+                </button>
+              </div>
+
+              <div className="flex-1 overflow-y-auto p-4 space-y-6 relative z-10 no-scrollbar">
+                
+                {/* Visual Draft Polaroid Box */}
+                <div className="bg-white border-[4px] border-[#030b17] p-4 shadow-[6px_6px_0_#030b17] relative">
+                  
+                  {/* Pushpin decor */}
+                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 text-xl">📌</div>
+                  
+                  <div className="flex gap-3">
+                    <AvatarDisplay user={currentUser} className="w-11 h-11 rounded-none border-[2.5px] border-[#030b17] bg-[#06D6A0] object-cover" />
+                    
+                    <div className="flex-1">
+                      <span className="font-extrabold text-[#030b17] uppercase tracking-tight text-xs block mb-1">
+                        DRAFTING_LOG: {currentUser.username}
+                      </span>
+                      
+                      <textarea 
+                        value={newPost} 
+                        onChange={e => setNewPost(e.target.value)}
+                        placeholder="What alliance plans are we sabotaging today? Write the juicy tea..."
+                        className="w-full bg-transparent text-[#030b17] font-semibold placeholder:text-[#030b17]/40 resize-none outline-none min-h-[140px] text-sm"
+                      />
+                    </div>
+                  </div>
+
+                  {selectedImage && (
+                    <div className="relative rounded-none overflow-hidden mt-3 border-[3px] border-[#030b17] shadow-[3px_3px_0_#030b17] p-1 bg-white">
+                      <img src={selectedImage} alt="Scandal snippet screenshot" className="w-full max-h-[220px] object-cover border border-[#030b17]" />
+                      <button 
+                        onClick={() => setSelectedImage(null)} 
+                        className="absolute top-2 right-2 w-9 h-9 bg-[#E84855] text-white border-[2.5px] border-[#030b17] shadow-[2px_2px_0_#030b17] flex items-center justify-center hover:scale-105 active:scale-95"
+                      >
+                        <X size={16} strokeWidth={3} />
+                      </button>
+                    </div>
+                  )}
+
+                  {!selectedImage && (
+                    <div className="border-t-[3px] border-dashed border-[#030b17]/20 pt-4 mt-2 flex justify-between items-center">
+                      <span className="text-[10px] font-black text-[#030b17]/50 uppercase tracking-widest">
+                        ATTACH MEDIA SNAPSHOT:
+                      </span>
+                      <button 
+                        onClick={() => fileInputRef.current?.click()} 
+                        className="bg-[#06D6A0] text-[#030b17] font-black border-[2.5px] border-[#030b17] px-3.5 py-1.5 text-[10px] tracking-wider uppercase flex items-center gap-1.5 shadow-[2px_2px_0_#030b17] hover:translate-y-[1px] hover:shadow-none"
+                      >
+                        <ImageIcon size={14} strokeWidth={2.5} />
+                        ADD FILE
+                      </button>
+                    </div>
+                  )}
+                  <input type="file" ref={fileInputRef} className="hidden" onChange={handleImageSelect} accept="image/*" />
+                </div>
+
+                {/* Secret anonymity switch toggle label card */}
+                <div className="bg-white border-[3px] border-[#030b17] p-4 flex items-center justify-between shadow-[4px_4px_0_#030b17]">
+                  <div className="flex flex-col pr-3">
+                    <span className="font-extrabold text-[12px] text-[#030b17] uppercase tracking-tight">🕵️‍♂️ POST INCUBATOR (SECRET SPILL)</span>
+                    <span className="text-[9px] font-black text-[#030b17]/50 uppercase tracking-widest mt-1">Disguise your name. Post anonymously.</span>
+                  </div>
+                  <button 
+                    onClick={() => setIsAnonymous(!isAnonymous)}
+                    className={`shrink-0 w-12 h-6 border-[2.5px] border-[#030b17] relative transition-colors ${isAnonymous ? 'bg-[#FF006E]' : 'bg-[#030b17]/10'}`}
+                  >
+                    <div className={`w-5 h-5 bg-white border-[2px] border-[#030b17] absolute top-[-1px] transition-transform ${isAnonymous ? 'translate-x-5.5' : 'left-[-1px]'}`} />
+                  </button>
+                </div>
+
+                {/* Tag candidate alliances dropdown */}
+                <div className="bg-white border-[3px] border-[#030b17] p-4 shadow-[4px_4px_0_#030b17]">
+                  <button onClick={() => setIsTagMenuOpen(!isTagMenuOpen)} className="text-[12px] font-extrabold uppercase tracking-tight text-[#030b17] flex items-center justify-between w-full">
+                    <span>👥 EXPOSE ALLIANCE (TAG CANDIDATES)</span>
+                    <ChevronRight size={18} strokeWidth={2.5} />
+                  </button>
+                  
+                  {taggedUsers.length > 0 && (
+                    <div className="flex gap-1.5 flex-wrap mt-3">
+                       {taggedUsers.map(id => {
+                         const u = allUsers.find(a => a.id === id);
+                         return u ? (
+                           <span key={id} className="text-[10px] bg-[#FF70A6] border-2 border-[#030b17] text-[#030b17] px-2 py-0.5 rounded-none flex items-center gap-1 font-bold">
+                             @{u.username.toUpperCase()} 
+                             <X size={10} strokeWidth={3} className="cursor-pointer ml-1 text-[#030b17]" onClick={() => setTaggedUsers(prev => prev.filter(t => t !== id))} />
+                           </span>
+                         ) : null;
+                       })}
+                    </div>
+                  )}
+                </div>
+
+              </div>
+
+              {/* Tagging Menu Slide Up */}
+              <AnimatePresence>
+                {isTagMenuOpen && (
+                  <motion.div initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} className="absolute inset-0 bg-[#f2efe6] border-[6px] border-[#030b17] z-[200] flex flex-col">
+                    <div className="flex items-center p-4 border-b-[4px] border-[#030b17] bg-[#FF70A6] shadow-[0_4px_0_#030b17]">
+                      <button onClick={() => setIsTagMenuOpen(false)} className="w-10 h-10 bg-white border-2 border-[#030b17] flex items-center justify-center shadow-[2px_2px_0_#030b17]"><ArrowLeft size={18} strokeWidth={3} /></button>
+                      <h3 className="text-sm font-black text-[#030b17] uppercase tracking-wider ml-4">TAG MEMBERS TO EXPOSE</h3>
+                    </div>
+                    <div className="flex-1 overflow-y-auto p-3 space-y-2 no-scrollbar">
+                       {allUsers.filter(u => u.id !== currentUser.id && !taggedUsers.includes(u.id)).map(user => (
+                         <div 
+                           key={user.id} 
+                           onClick={() => { setTaggedUsers(prev => [...prev, user.id]); setIsTagMenuOpen(false); }} 
+                           className="flex items-center gap-3 p-3 bg-white border-[3px] border-[#030b17] shadow-[3px_3px_0_#030b17] hover:-translate-y-[1px] hover:shadow-[4px_4px_0_#030b17] transition-all cursor-pointer"
+                         >
+                           <AvatarDisplay user={user} className="w-8 h-8 rounded-none border border-[#030b17]" />
+                           <span className="font-extrabold text-xs text-[#030b17] uppercase tracking-tight">{user.username}</span>
+                         </div>
+                       ))}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* 🔔 NOTIFICATIONS LIST SHEET */}
+        <AnimatePresence>
+          {isNotificationsOpen && (
+            <motion.div 
+              initial={{ x: '100%' }} 
+              animate={{ x: 0 }} 
+              exit={{ x: '100%' }} 
+              transition={{ type: 'spring', damping: 25, stiffness: 200 }} 
+              className="absolute inset-0 bg-[#f2efe6] z-[120] flex flex-col border-[6px] border-[#030b17]"
+            >
+              <div className="flex items-center p-4 border-b-[5px] border-[#030b17] bg-[#00E5FF] shadow-[0_4px_0_#030b17]">
+                 <button onClick={() => setIsNotificationsOpen(false)} className="w-12 h-12 bg-white flex items-center justify-center border-[3px] border-[#030b17] shadow-[3px_3px_0_#030b17]"><ArrowLeft size={18} strokeWidth={3} /></button>
+                 <h2 className="text-xl font-black text-[#030b17] ml-4 uppercase tracking-tighter transform -rotate-1">ACTIVITY_RADAR</h2>
+              </div>
+              <div className="flex-1 overflow-y-auto p-4 space-y-3 no-scrollbar z-10">
+                {notifications.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center p-12 bg-white border-[3px] border-[#030b17] shadow-[4px_4px_0_#030b17] text-[#030b17]/50 mt-10 text-center">
+                    <span className="text-5xl animate-[pulse_2s_infinite] mb-3">📡</span>
+                    <h4 className="text-sm font-black uppercase text-[#030b17]">Radar silent</h4>
+                    <span className="text-[10px] uppercase font-bold text-[#030b17]/60 block mt-1.5">No comments or tags triggered yet!</span>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {notifications.map(notif => (
+                      <div key={notif.id} className="flex items-start gap-3.5 p-3.5 bg-white border-[3px] border-[#030b17] shadow-[3px_3px_0_#030b17]">
+                        <AvatarDisplay user={{ avatar: notif.userAvatar, username: notif.username }} className="w-11 h-11 rounded-none border-[2px] border-[#030b17] bg-[#FFD166]" />
+                        <div className="flex-1 text-xs leading-normal">
+                          <p className="text-[#030b17]">
+                            <span className="font-extrabold uppercase text-[11px] text-[#FF006E]">{notif.username}</span>{' '}
+                            {notif.type === 'like' && <span className="font-medium text-[#030b17]/80">LIKED THE SCANDAL BULLETIN DRAFT FILE!</span>}
+                            {notif.type === 'comment' && <span className="font-medium text-[#030b17]/80">ADD SUB-COMMENTARY: "{notif.content}"</span>}
+                            {notif.type === 'tag' && <span className="font-extrabold text-[#E84855]">EXPOSED YOU IN A SCANDAL SPILL POST!</span>}
+                          </p>
+                          <p className="text-[9px] font-black text-[#030b17]/50 mt-1.5 uppercase tracking-widest">{formatTime(notif.timestamp)}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* 📸 ADD STORY OVERLAY CONTAINER */}
+        <AnimatePresence>
+          {isCreateStoryOpen && (
+            <motion.div initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} className="absolute inset-0 bg-[#030b17] z-[160] flex flex-col p-4 border-[6px] border-[#030b17]">
+              <div className="flex items-center justify-between py-3 border-b-2 border-dashed border-white/20">
+                <button onClick={() => setIsCreateStoryOpen(false)} className="w-10 h-10 bg-white/10 text-white flex items-center justify-center border-2 border-white/10"><X size={18} strokeWidth={3} /></button>
+                <h2 className="text-base font-black text-white uppercase tracking-wider">ATTACH STORY REEL</h2>
+                <div className="w-10" />
+              </div>
+              <div className="flex-1 flex flex-col items-center justify-center bg-[#030b17]/40 p-4">
+                {storyImage ? (
+                  <div className="relative w-full max-w-xs bg-white border-[4px] border-[#030b17] p-2 pb-14 shadow-2xl">
+                    <img src={storyImage} className="w-full object-cover aspect-[9/16] border border-[#030b17]" alt="Story preview" />
+                    <button onClick={handleStorySubmit} className="absolute bottom-4 right-4 bg-[#06D6A0] border-[2.5px] border-[#030b17] text-[#030b17] font-black px-6 py-2 text-xs tracking-widest uppercase shadow-[3px_3px_0_#030b17]">
+                      SHARE REEL
+                    </button>
+                    <button onClick={() => setStoryImage(null)} className="absolute top-4 left-4 w-9 h-9 bg-[#E84855] text-white border-2 border-[#030b17] flex items-center justify-center">
+                      <X size={16} strokeWidth={3} />
+                    </button>
+                  </div>
+                ) : (
+                  <button onClick={() => storyFileInputRef.current?.click()} className="flex flex-col items-center gap-4 text-white hover:scale-105 transition-transform">
+                    <div className="w-20 h-20 bg-white/15 border-2 border-dashed border-white/30 flex items-center justify-center"><Plus size={36} className="text-white" strokeWidth={3} /></div>
+                    <span className="font-black text-xs tracking-widest uppercase">SELECT GOSSIP MEMORY FILE</span>
+                  </button>
+                )}
+                 <input type="file" ref={storyFileInputRef} className="hidden" onChange={handleStoryImageSelect} accept="image/*" />
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* 🎬 STORIES OVERLAY DISPLAY SYSTEM (TAP LEFT/RIGHT) */}
+        <AnimatePresence>
+          {viewingStoryUserId && currentStory && (
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-[#030b17] z-[200] flex flex-col">
+               
+               {/* Multi progress indicator steps */}
+               <div className="absolute top-0 left-0 w-full p-2 flex gap-1 z-50 pt-5 px-3">
+                 {currentViewingStories.map((s, idx) => (
+                   <div key={s.id} className="h-1 flex-1 bg-white/20 overflow-hidden border border-black/10">
+                     <motion.div 
+                       className="h-full bg-[#00E5FF]" 
+                       initial={{ width: idx < viewingStoryIndex ? '100%' : '0%' }} 
+                       animate={{ width: idx === viewingStoryIndex ? '100%' : idx < viewingStoryIndex ? '100%' : '0%' }} 
+                       transition={{ duration: idx === viewingStoryIndex ? 5 : 0, ease: 'linear' }} 
+                     />
+                   </div>
+                 ))}
+               </div>
+               
+               {/* Story header info bar */}
+               <div className="absolute top-6 left-0 w-full p-3.5 flex justify-between items-center z-[80]">
+                 <div className="flex items-center gap-2 drop-shadow-md">
+                   <AvatarDisplay 
+                     user={allUsers.find(u => u.id === viewingStoryUserId) || currentUser} 
+                     className="w-10 h-10 border-2 border-white rounded-none bg-[#FFD166]" 
+                   />
+                   <span className="font-extrabold uppercase text-xs text-white tracking-widest drop-shadow-[2px_2px_0_rgba(0,0,0,0.8)]">
+                     {allUsers.find(u => u.id === viewingStoryUserId)?.username || currentUser.username}
+                   </span>
+                 </div>
+                 <button 
+                   onClick={() => setViewingStoryUserId(null)} 
+                   className="w-10 h-10 bg-[#E84855] text-white border-2 border-white flex items-center justify-center font-bold"
+                 >
+                   <X size={20} strokeWidth={3} />
+                 </button>
+               </div>
+
+               {/* Center Story Visual Asset Display */}
+               <div className="flex-1 relative bg-black flex items-center justify-center overflow-hidden">
+                 <img src={currentStory.content} className="w-full max-h-full object-contain" alt="Story segment display" />
+               </div>
+
+               {/* Overlaid navigational tapping action hotspots */}
+               <div className="absolute inset-y-0 left-0 w-1/3 z-[90] cursor-pointer" onClick={(e) => { e.stopPropagation(); handlePrevStory(); }} />
+               <div className="absolute inset-y-0 right-0 w-2/3 z-[90] cursor-pointer" onClick={(e) => { e.stopPropagation(); handleNextStory(); }} />
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+      </div>
+    </div>
+  );
+};
+
+export default HouseFeed;

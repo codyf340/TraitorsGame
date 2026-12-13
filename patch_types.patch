@@ -1,0 +1,10 @@
+--- types.ts
++++ types.ts
+@@ -87,6 +87,7 @@
+     povWins: number;
+     nominations: number;
+     votesCast: number;
++    hotStreak?: number;
+   };
+ 
+   vaultAttempts: number;

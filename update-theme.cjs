@@ -1,0 +1,126 @@
+const fs = require('fs');
+
+function replaceInFile(filePath, replacements) {
+    let content = fs.readFileSync(filePath, 'utf8');
+    for (const [search, replace] of replacements) {
+        content = content.split(search).join(replace);
+    }
+    fs.writeFileSync(filePath, content);
+    console.log(`Updated ${filePath}`);
+}
+
+// App.tsx Replacements
+replaceInFile('App.tsx', [
+    ['bg-[#f4f4f0]', 'bg-slate-950'],
+    ['text-[#111111]', 'text-slate-100'],
+    ['bg-white', 'bg-slate-900'],
+    ['border-black', 'border-slate-800'],
+    ['text-black', 'text-white'],
+    ['shadow-[4px_4px_0px_rgba(0,0,0,1)]', 'shadow-lg shadow-cyan-500/10'],
+    ['shadow-[8px_8px_0px_rgba(0,0,0,1)]', 'shadow-2xl shadow-cyan-500/10'],
+    ['shadow-[4px_0_0_rgba(0,0,0,1)]', 'shadow-[4px_0_15px_rgba(0,0,0,0.5)]'],
+    ['hover:shadow-[2px_2px_0px_rgba(0,0,0,1)]', 'hover:shadow-md hover:shadow-cyan-500/20'],
+    ['shadow-[2px_2px_0px_rgba(0,0,0,1)]', 'shadow-md shadow-cyan-500/20'],
+    ['text-[#FF3366]', 'text-cyan-400'],
+    ['bg-[#FF3366]', 'bg-cyan-600'],
+    ['hover:bg-[#FF3366]', 'hover:bg-cyan-500'],
+    ['hover:text-black', 'hover:text-cyan-300'],
+    ['group-hover:text-black', 'group-hover:text-cyan-300'],
+    ['group-hover:bg-white', 'group-hover:bg-slate-800'],
+    ['border-2', 'border'],
+    ['border-b-2', 'border-b'],
+    ['border-r-2', 'border-r'],
+    ['border-t-2', 'border-t'],
+    ['border-l-2', 'border-l'],
+    ['bg-gray-100', 'bg-slate-800'],
+    ['text-gray-400', 'text-slate-500'],
+    ['bg-yellow-50', 'bg-yellow-900/20'],
+    ['border-yellow-500', 'border-yellow-500/50'],
+    ['bg-[#FF3366]/10', 'bg-cyan-500/10'],
+    ['bg-[#FF3366]/30', 'bg-cyan-500/30'],
+]);
+
+// PredictionBoard.tsx Replacements
+replaceInFile('components/PredictionBoard.tsx', [
+    ['bg-white', 'bg-slate-900'],
+    ['bg-slate-50', 'bg-slate-800'],
+    ['bg-slate-100', 'bg-slate-800'],
+    ['border-slate-200', 'border-slate-700'],
+    ['text-slate-900', 'text-slate-100'],
+    ['text-slate-500', 'text-slate-400'],
+    ['text-slate-600', 'text-slate-300'],
+    ['bg-red-50', 'bg-red-900/20'],
+    ['border-red-200', 'border-red-900/50'],
+    ['bg-yellow-50', 'bg-yellow-900/20'],
+    ['border-yellow-200', 'border-yellow-900/50'],
+    ['bg-indigo-50', 'bg-indigo-900/20'],
+    ['border-indigo-200', 'border-indigo-900/50'],
+    ['bg-indigo-100', 'bg-indigo-900/40'],
+    ['shadow-indigo-200', 'shadow-indigo-900/50'],
+    ['text-indigo-600', 'text-indigo-400'],
+    ['border-slate-300', 'border-slate-600'],
+    ['bg-white/90', 'bg-slate-900/90'],
+    ['bg-white/80', 'bg-slate-900/80'],
+    ['bg-white/40', 'bg-slate-900/40'],
+    ['border-indigo-500/50', 'border-indigo-400/50'],
+]);
+
+// BattleArena.tsx Replacements
+replaceInFile('components/BattleArena.tsx', [
+    ['bg-white', 'bg-slate-900'],
+    ['bg-gray-100', 'bg-slate-800'],
+    ['text-[#111111]', 'text-slate-100'],
+    ['text-black', 'text-white'],
+    ['border-black', 'border-slate-800'],
+    ['border-2', 'border'],
+    ['border-b-2', 'border-b'],
+    ['shadow-[4px_4px_0px_rgba(0,0,0,1)]', 'shadow-lg shadow-cyan-500/10'],
+    ['shadow-[2px_2px_0px_rgba(0,0,0,1)]', 'shadow-md shadow-cyan-500/20'],
+    ['hover:shadow-[2px_2px_0px_rgba(0,0,0,1)]', 'hover:shadow-md hover:shadow-cyan-500/20'],
+    ['hover:shadow-none', 'hover:shadow-sm'],
+    ['hover:translate-x-[2px]', 'hover:-translate-x-1'],
+    ['hover:translate-y-[2px]', 'hover:-translate-y-1'],
+    ['text-[#FF3366]', 'text-cyan-400'],
+    ['rounded-none', 'rounded-lg'],
+    ['bg-[#f4f4f0]', 'bg-slate-900'],
+    ['shadow-[8px_8px_0px_rgba(0,0,0,1)]', 'shadow-2xl shadow-cyan-500/10'],
+    ['bg-purple-100', 'bg-purple-900/40'],
+    ['text-purple-900', 'text-purple-300'],
+    ['bg-red-100', 'bg-red-900/40'],
+    ['text-red-900', 'text-red-300'],
+    ['text-gray-600', 'text-slate-400'],
+    ['text-gray-500', 'text-slate-500'],
+    ['text-gray-400', 'text-slate-600'],
+    ['text-yellow-600', 'text-yellow-400'],
+    ['text-green-600', 'text-green-400'],
+    ['bg-[#111111]', 'bg-slate-800'],
+    ['hover:bg-black', 'hover:bg-slate-700'],
+    ['bg-[#FF3366]', 'bg-red-600'],
+    ['hover:bg-red-600', 'hover:bg-red-500'],
+]);
+replaceInFile('components/RulesPage.tsx', [
+    ['bg-white', 'bg-slate-900'],
+    ['bg-slate-50', 'bg-slate-800'],
+    ['bg-slate-100', 'bg-slate-800'],
+    ['border-slate-200', 'border-slate-700'],
+    ['text-slate-900', 'text-slate-100'],
+    ['text-slate-500', 'text-slate-400'],
+    ['text-slate-600', 'text-slate-300'],
+    ['bg-red-50', 'bg-red-900/20'],
+    ['border-red-200', 'border-red-900/50'],
+    ['bg-yellow-50', 'bg-yellow-900/20'],
+    ['border-yellow-200', 'border-yellow-900/50'],
+    ['bg-yellow-100', 'bg-yellow-900/40'],
+    ['bg-indigo-50', 'bg-indigo-900/20'],
+    ['border-indigo-200', 'border-indigo-900/50'],
+    ['bg-indigo-100', 'bg-indigo-900/40'],
+    ['border-indigo-100', 'border-indigo-900/30'],
+    ['text-indigo-600', 'text-indigo-400'],
+    ['bg-pink-100', 'bg-pink-900/40'],
+    ['border-pink-200', 'border-pink-900/50'],
+    ['text-pink-600', 'text-pink-400'],
+    ['bg-purple-50', 'bg-purple-900/20'],
+    ['border-purple-200', 'border-purple-900/50'],
+    ['text-purple-600', 'text-purple-400'],
+    ['hover:border-indigo-300', 'hover:border-indigo-500'],
+]);

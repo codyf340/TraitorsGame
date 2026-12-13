@@ -1,0 +1,13 @@
+{
+  "name": "Traitors USA Season 5 Pool",
+  "description": "Traitors USA Season 5 Pool",
+  "requestFramePermissions": [
+    "camera",
+    "microphone",
+    "clipboard-write",
+    "clipboard-read"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

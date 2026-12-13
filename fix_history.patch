@@ -1,0 +1,39 @@
+--- pointsHelper.ts
++++ pointsHelper.ts
+@@ -156,12 +156,31 @@
+             }
+ 
+             // Eviction
+-            if ((h.evictedId && pred.evictedId === h.evictedId) || (h.evicted2Id && pred.evictedId === h.evicted2Id)) {
++            if (h.evictedId && pred.evictedId === h.evictedId) {
+                 newProgrammaticEntries.push({
+                     id: `ph-auto-evict-${week}-${part}-${u.id}-${Math.random()}`,
+                     timestamp: Date.now(),
+                     amount: scoring.PREDICT_EVICTION || 0,
+                     reason: `Correct Prediction: Evicted (Week ${week})`,
+                     week
+                 });
+             }
++
++            if (h.evicted2Id && pred.evicted2Id === h.evicted2Id) {
++                newProgrammaticEntries.push({
++                    id: `ph-auto-evict2-${week}-${part}-${u.id}-${Math.random()}`,
++                    timestamp: Date.now(),
++                    amount: scoring.PREDICT_EVICTION || 0,
++                    reason: `Correct Prediction: DE Evicted (Week ${week})`,
++                    week
++                });
++            }
++
++            // DE POV Used? (renom2)
++            if (h.renom2Id && pred.renom2Id === h.renom2Id) {
++                newProgrammaticEntries.push({
++                    id: `ph-auto-renom2-${week}-${part}-${u.id}-${Math.random()}`,
++                    timestamp: Date.now(),
++                    amount: scoring.PREDICT_RENOM || 0,
++                    reason: `Correct Prediction: DE POV Used? (Week ${week})`,
++                    week
++                });
++            }
+ 
+             // Finale Specifics

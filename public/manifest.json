@@ -1,0 +1,17 @@
+{
+  "short_name": "Traitors Pool",
+  "name": "Traitors USA Season 5 Pool",
+  "icons": [
+    {
+      "src": "/d2d65e2c-0d10-4217-8642-d600fa9be1c2.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "/",
+  "background_color": "#090809",
+  "theme_color": "#D4AF37",
+  "display": "standalone",
+  "orientation": "portrait"
+}
