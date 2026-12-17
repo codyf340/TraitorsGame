@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Big Coco's Manor — Season 5 Pool</title>
+    <link rel="icon" type="image/png" href="/d2d65e2c-0d10-4217-8642-d600fa9be1c2.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -49,17 +50,28 @@
             font-variant-numeric: lining-nums tabular-nums;
         }
 
-        /* Editorial Manor Surfaces — Crisp Matte Walnut, Solid Antique Brass, Deep Oxblood */
+        /* Realistic Tactile Manor Surfaces — Brushed Walnut, Satin Brass, Deep Oxblood */
         .manor-oak-bar {
-            background-color: #140E0B;
-            box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03), 0 8px 24px rgba(0, 0, 0, 0.45);
+            background:
+                linear-gradient(180deg, rgba(255, 232, 185, 0.04) 0%, transparent 18%),
+                linear-gradient(180deg, rgba(26, 18, 13, 0.96) 0%, rgba(15, 10, 8, 0.95) 100%);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 240, 210, 0.09),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.65),
+                0 2px 4px rgba(0, 0, 0, 0.45),
+                0 12px 28px -8px rgba(0, 0, 0, 0.68);
         }
 
         .manor-editorial-frame {
-            background-color: #140E0B;
-            border: 1px solid #4A3923;
+            background: linear-gradient(180deg, #1E1510 0%, #140E0B 100%);
+            border: 1px solid rgba(255, 224, 168, 0.14);
+            border-radius: 12px;
             padding: 8px;
-            box-shadow: 0 20px 44px -12px rgba(0, 0, 0, 0.78);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 240, 210, 0.08),
+                0 14px 32px -10px rgba(0, 0, 0, 0.72);
         }
 
         @media (min-width: 640px) {
@@ -68,205 +80,355 @@
             }
         }
 
-        /* Sculpted Mahogany, Oxblood Velvet & Brushed Brass Museum Frame for Hero Banner */
+        /* Realistic Sculpted Walnut, Velvet & Satin Brass Showcase Frame */
         .manor-hero-frame {
             position: relative;
             background:
-                repeating-linear-gradient(
-                    90deg,
-                    rgba(255, 224, 170, 0.015) 0px,
-                    rgba(255, 224, 170, 0.015) 2px,
-                    rgba(0, 0, 0, 0.04) 2px,
-                    rgba(0, 0, 0, 0.04) 6px
-                ),
-                linear-gradient(150deg, rgba(226, 189, 102, 0.16) 0%, rgba(28, 17, 11, 0) 32%, rgba(0, 0, 0, 0.45) 100%),
-                linear-gradient(180deg, #321E13 0%, #21130C 48%, #130B07 100%);
-            border: 1px solid #8A6935;
-            padding: 14px;
+                linear-gradient(160deg, rgba(235, 198, 118, 0.14) 0%, rgba(30, 19, 13, 0) 38%, rgba(0, 0, 0, 0.35) 100%),
+                linear-gradient(180deg, #2D1D14 0%, #1C120C 52%, #130C08 100%);
+            border: 1px solid rgba(201, 164, 76, 0.45);
+            border-radius: 14px;
+            padding: 12px;
             box-shadow:
-                0 34px 68px -12px rgba(0, 0, 0, 0.94),
-                0 0 0 1px rgba(12, 7, 5, 0.98),
-                inset 0 1px 0 rgba(245, 214, 138, 0.45),
-                inset 0 -2px 0 rgba(0, 0, 0, 0.88),
-                inset 0 0 0 4px #180F0A,
-                inset 0 0 0 5px rgba(201, 164, 76, 0.55),
-                inset 0 0 18px rgba(0, 0, 0, 0.85);
-            transition: box-shadow 0.4s ease, border-color 0.4s ease;
+                0 22px 48px -14px rgba(0, 0, 0, 0.85),
+                0 4px 12px rgba(0, 0, 0, 0.5),
+                inset 0 1px 0 rgba(255, 232, 174, 0.32),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.75),
+                inset 0 0 0 4px #160E0A,
+                inset 0 0 0 5px rgba(201, 164, 76, 0.35);
+            transition: box-shadow 0.3s ease, border-color 0.3s ease;
         }
 
         @media (min-width: 640px) {
             .manor-hero-frame {
-                padding: 18px;
+                padding: 16px;
             }
         }
 
         .manor-hero-frame:hover {
-            border-color: #C9A44C;
+            border-color: rgba(216, 180, 94, 0.72);
             box-shadow:
-                0 38px 76px -12px rgba(0, 0, 0, 0.96),
-                0 0 34px -8px rgba(212, 175, 90, 0.28),
-                0 0 0 1px rgba(12, 7, 5, 0.98),
-                inset 0 1px 0 rgba(250, 224, 156, 0.65),
-                inset 0 -2px 0 rgba(0, 0, 0, 0.9),
-                inset 0 0 0 4px #180F0A,
-                inset 0 0 0 5px rgba(224, 187, 98, 0.78),
-                inset 0 0 18px rgba(0, 0, 0, 0.85);
+                0 26px 54px -14px rgba(0, 0, 0, 0.88),
+                0 6px 16px rgba(0, 0, 0, 0.55),
+                inset 0 1px 0 rgba(255, 238, 190, 0.45),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.8),
+                inset 0 0 0 4px #160E0A,
+                inset 0 0 0 5px rgba(216, 180, 94, 0.5);
         }
 
         .manor-hero-mat {
             background:
-                radial-gradient(ellipse at 50% 0%, rgba(125, 25, 34, 0.28) 0%, rgba(22, 8, 10, 0.94) 70%),
-                linear-gradient(180deg, #1E0B0E 0%, #120709 100%);
-            border: 1px solid #4A3321;
-            padding: 8px;
+                radial-gradient(ellipse at 50% 0%, rgba(125, 25, 34, 0.24) 0%, rgba(20, 9, 10, 0.96) 72%),
+                linear-gradient(180deg, #1B0C0E 0%, #120809 100%);
+            border: 1px solid rgba(255, 224, 170, 0.1);
+            border-radius: 8px;
+            padding: 7px;
             box-shadow:
-                inset 0 4px 16px rgba(0, 0, 0, 0.92),
-                inset 0 0 0 1px rgba(145, 34, 46, 0.28),
-                0 1px 0 rgba(224, 187, 98, 0.2);
+                inset 0 3px 12px rgba(0, 0, 0, 0.85),
+                0 1px 0 rgba(235, 200, 120, 0.14);
         }
 
         @media (min-width: 640px) {
             .manor-hero-mat {
-                padding: 11px;
+                padding: 10px;
             }
         }
 
         .manor-hero-brass-slip {
-            background: linear-gradient(135deg, #F0D488 0%, #B38A3E 32%, #6E4F1E 65%, #DFBE6E 100%);
-            padding: 2.5px;
+            background: linear-gradient(135deg, #E8CA7E 0%, #B38A3E 35%, #755522 68%, #D8B45E 100%);
+            border-radius: 5px;
+            padding: 2px;
             box-shadow:
-                0 2px 8px rgba(0, 0, 0, 0.85),
-                inset 0 1px 0 rgba(255, 240, 195, 0.5);
+                0 2px 6px rgba(0, 0, 0, 0.75),
+                inset 0 1px 0 rgba(255, 244, 205, 0.45);
         }
 
         .manor-hero-plaque {
-            background: linear-gradient(180deg, #DFBF6E 0%, #B48D3C 52%, #856323 100%);
-            border: 1px solid #F2D88E;
+            background: linear-gradient(180deg, #E2C474 0%, #BA9241 55%, #8C6926 100%);
+            border: 1px solid rgba(246, 224, 158, 0.85);
             box-shadow:
-                0 6px 16px rgba(0, 0, 0, 0.85),
-                inset 0 1px 0 rgba(255, 245, 210, 0.65),
-                inset 0 -1px 0 rgba(54, 38, 12, 0.7);
+                0 4px 12px rgba(0, 0, 0, 0.7),
+                inset 0 1px 0 rgba(255, 248, 220, 0.7),
+                inset 0 -1px 0 rgba(54, 38, 12, 0.6);
+        }
+
+        /* Realistic Hanging Cast & Draft Gallery Frame — Carved Walnut, Velvet Mat & Brushed Brass Slip */
+        .manor-cast-frame {
+            position: relative;
+            background:
+                linear-gradient(155deg, rgba(238, 202, 124, 0.15) 0%, rgba(32, 20, 13, 0) 42%, rgba(0, 0, 0, 0.36) 100%),
+                linear-gradient(180deg, #332116 0%, #21150E 54%, #140C08 100%);
+            border: 1px solid rgba(196, 158, 74, 0.42);
+            border-radius: 10px;
+            padding: 6px;
+            box-shadow:
+                0 16px 34px -10px rgba(0, 0, 0, 0.86),
+                0 4px 10px rgba(0, 0, 0, 0.55),
+                inset 0 1px 0 rgba(255, 232, 178, 0.28),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.8),
+                inset 0 0 0 2px #140D09,
+                inset 0 0 0 3px rgba(198, 160, 78, 0.26);
+            transition: box-shadow 0.25s ease, border-color 0.25s ease, filter 0.25s ease, transform 0.22s ease;
+        }
+
+        @media (min-width: 640px) {
+            .manor-cast-frame {
+                padding: 8px;
+            }
+        }
+
+        .group:hover .manor-cast-frame {
+            border-color: rgba(224, 186, 98, 0.72);
+            box-shadow:
+                0 22px 42px -10px rgba(0, 0, 0, 0.9),
+                0 6px 14px rgba(0, 0, 0, 0.6),
+                inset 0 1px 0 rgba(255, 238, 192, 0.42),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.85),
+                inset 0 0 0 2px #140D09,
+                inset 0 0 0 3px rgba(224, 186, 98, 0.48);
+        }
+
+        .manor-cast-frame-mine {
+            border-color: rgba(224, 184, 92, 0.82);
+            box-shadow:
+                0 18px 38px -10px rgba(0, 0, 0, 0.88),
+                0 0 0 1px rgba(218, 178, 86, 0.25),
+                inset 0 1px 0 rgba(255, 240, 196, 0.45),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.82),
+                inset 0 0 0 2px #140D09,
+                inset 0 0 0 3px rgba(224, 184, 92, 0.56);
+        }
+
+        .manor-cast-frame-dim {
+            border-color: rgba(164, 134, 84, 0.22);
+            filter: brightness(0.84) saturate(0.78);
+        }
+
+        .group:hover .manor-cast-frame-dim {
+            filter: brightness(0.98) saturate(0.95);
+            border-color: rgba(206, 168, 82, 0.52);
+        }
+
+        .manor-cast-mat {
+            background:
+                radial-gradient(ellipse at 50% 0%, rgba(118, 22, 30, 0.22) 0%, rgba(18, 9, 10, 0.96) 76%),
+                linear-gradient(180deg, #190B0D 0%, #100708 100%);
+            border: 1px solid rgba(255, 226, 174, 0.09);
+            border-radius: 6px;
+            padding: 4px;
+            box-shadow:
+                inset 0 3px 10px rgba(0, 0, 0, 0.88),
+                0 1px 0 rgba(235, 200, 120, 0.14);
+        }
+
+        @media (min-width: 640px) {
+            .manor-cast-mat {
+                padding: 5px;
+            }
+        }
+
+        .manor-cast-brass-slip {
+            background: linear-gradient(135deg, #E8CA7E 0%, #B38A3E 36%, #6F501E 68%, #D8B45E 100%);
+            border-radius: 4px;
+            padding: 1.5px;
+            box-shadow:
+                0 2px 6px rgba(0, 0, 0, 0.78),
+                inset 0 1px 0 rgba(255, 245, 208, 0.45);
+        }
+
+        .manor-cast-header {
+            background:
+                linear-gradient(180deg, rgba(255, 234, 188, 0.08) 0%, transparent 45%),
+                linear-gradient(180deg, #271A13 0%, #19100B 60%, #120B08 100%);
+            border: 1px solid rgba(206, 168, 86, 0.34);
+            border-radius: 7px;
+            box-shadow:
+                0 4px 12px -4px rgba(0, 0, 0, 0.72),
+                inset 0 1px 0 rgba(255, 236, 190, 0.2),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.75);
+            transition: border-color 0.22s ease, box-shadow 0.22s ease;
+        }
+
+        .manor-cast-header-mine {
+            border-color: rgba(224, 184, 92, 0.65);
+            box-shadow:
+                0 6px 14px -4px rgba(0, 0, 0, 0.78),
+                inset 0 1px 0 rgba(255, 240, 196, 0.28),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.75);
+        }
+
+        .group:hover .manor-cast-header {
+            border-color: rgba(218, 180, 94, 0.58);
+        }
+
+        .manor-cast-plaque {
+            background:
+                linear-gradient(180deg, rgba(255, 232, 184, 0.06) 0%, transparent 32%),
+                linear-gradient(180deg, #211711 0%, #160F0B 56%, #110B08 100%);
+            border: 1px solid rgba(206, 168, 86, 0.34);
+            border-radius: 7px;
+            box-shadow:
+                0 8px 18px -6px rgba(0, 0, 0, 0.82),
+                inset 0 1px 0 rgba(255, 236, 190, 0.18),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.75);
+            transition: border-color 0.22s ease, box-shadow 0.22s ease;
+        }
+
+        .group:hover .manor-cast-plaque {
+            border-color: rgba(218, 180, 94, 0.58);
+        }
+
+        .manor-brass-rivet {
+            background: radial-gradient(circle at 35% 30%, #F8E6AC 0%, #C49B45 55%, #5D4115 100%);
+            box-shadow: 0 1px 1px rgba(0, 0, 0, 0.75);
         }
 
         .manor-gilded-frame {
-            background-color: #140E0B;
-            background-clip: padding-box;
-            border: 18px solid #594429;
-            border-image-source: url('/assets/traitors_ornate_frame.webp');
-            border-image-slice: 121;
-            border-image-repeat: round;
-            padding: 0;
-            box-shadow: 0 22px 42px -10px rgba(0, 0, 0, 0.85), inset 0 0 12px rgba(0, 0, 0, 0.75);
-            transition: box-shadow 0.3s ease, filter 0.3s ease, transform 0.25s ease;
-        }
-
-        @media (min-width: 640px) {
-            .manor-gilded-frame {
-                border-width: 22px;
-            }
+            background: linear-gradient(180deg, #241913 0%, #17100C 100%);
+            border: 1px solid rgba(212, 175, 90, 0.34);
+            border-radius: 12px;
+            padding: 4px;
+            box-shadow:
+                0 2px 6px rgba(0, 0, 0, 0.45),
+                0 12px 28px -8px rgba(0, 0, 0, 0.75),
+                inset 0 1px 0 rgba(255, 236, 188, 0.16);
+            transition: box-shadow 0.22s ease, border-color 0.22s ease, filter 0.22s ease, transform 0.22s ease;
         }
 
         .manor-gilded-frame-sm {
-            background-color: #140E0B;
-            background-clip: padding-box;
-            border: 14px solid #4A3821;
-            border-image-source: url('/assets/traitors_ornate_frame.webp');
-            border-image-slice: 121;
-            border-image-repeat: round;
-            padding: 0;
-            box-shadow: 0 14px 28px -8px rgba(0, 0, 0, 0.78), inset 0 0 10px rgba(0, 0, 0, 0.7);
-            transition: box-shadow 0.3s ease, filter 0.3s ease, transform 0.25s ease;
-        }
-
-        @media (min-width: 640px) {
-            .manor-gilded-frame-sm {
-                border-width: 16px;
-            }
+            background: linear-gradient(180deg, #221712 0%, #160F0B 100%);
+            border: 1px solid rgba(255, 226, 168, 0.15);
+            border-radius: 12px;
+            padding: 3px;
+            box-shadow:
+                0 2px 5px rgba(0, 0, 0, 0.4),
+                0 10px 22px -8px rgba(0, 0, 0, 0.7),
+                inset 0 1px 0 rgba(255, 240, 204, 0.1);
+            transition: box-shadow 0.22s ease, border-color 0.22s ease, filter 0.22s ease, transform 0.22s ease;
         }
 
         .group:hover .manor-gilded-frame-sm {
-            filter: brightness(1.07);
-            box-shadow: 0 20px 38px -10px rgba(0, 0, 0, 0.9), 0 0 20px -4px rgba(201, 164, 76, 0.32);
+            border-color: rgba(212, 175, 90, 0.55);
+            box-shadow:
+                0 4px 10px rgba(0, 0, 0, 0.5),
+                0 16px 32px -10px rgba(0, 0, 0, 0.8),
+                inset 0 1px 0 rgba(255, 240, 204, 0.2);
         }
 
         .manor-gilded-frame-hero {
-            background-color: #140E0B;
-            background-clip: padding-box;
-            border: 22px solid #594429;
-            border-image-source: url('/assets/traitors_ornate_frame.webp');
-            border-image-slice: 121;
-            border-image-repeat: round;
-            padding: 0;
+            background:
+                linear-gradient(155deg, rgba(235, 198, 118, 0.14) 0%, rgba(30, 19, 13, 0) 40%, rgba(0, 0, 0, 0.35) 100%),
+                linear-gradient(180deg, #2E1E14 0%, #1C120C 52%, #130C08 100%);
+            border: 1px solid rgba(201, 164, 76, 0.48);
+            border-radius: 12px;
+            padding: 7px;
             box-shadow:
-                0 32px 64px -12px rgba(0, 0, 0, 0.94),
-                0 0 0 1px rgba(10, 6, 4, 0.95),
-                inset 0 0 16px rgba(0, 0, 0, 0.85);
-            transition: box-shadow 0.35s ease, filter 0.35s ease, transform 0.3s ease;
+                0 22px 48px -12px rgba(0, 0, 0, 0.88),
+                inset 0 1px 0 rgba(255, 236, 184, 0.28),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.8),
+                inset 0 0 0 3px #150D09,
+                inset 0 0 0 4px rgba(201, 164, 76, 0.32);
+            transition: box-shadow 0.3s ease, border-color 0.3s ease, filter 0.3s ease, transform 0.25s ease;
         }
 
         @media (min-width: 640px) {
             .manor-gilded-frame-hero {
-                border-width: 28px;
+                padding: 10px;
             }
         }
 
         .group:hover .manor-gilded-frame-hero {
-            filter: brightness(1.06);
+            border-color: rgba(216, 180, 94, 0.74);
             box-shadow:
-                0 36px 72px -12px rgba(0, 0, 0, 0.96),
-                0 0 28px -6px rgba(201, 164, 76, 0.28),
-                0 0 0 1px rgba(10, 6, 4, 0.95),
-                inset 0 0 16px rgba(0, 0, 0, 0.85);
+                0 26px 54px -12px rgba(0, 0, 0, 0.92),
+                inset 0 1px 0 rgba(255, 238, 192, 0.4),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.82),
+                inset 0 0 0 3px #150D09,
+                inset 0 0 0 4px rgba(216, 180, 94, 0.5);
         }
 
         .manor-gilded-frame-highlight {
-            filter: brightness(1.06) saturate(1.08);
-            box-shadow: 0 16px 32px -8px rgba(0, 0, 0, 0.85), 0 0 18px -2px rgba(212, 175, 90, 0.48);
+            border-color: rgba(216, 180, 94, 0.78);
+            box-shadow:
+                0 4px 10px rgba(0, 0, 0, 0.55),
+                0 14px 28px -8px rgba(0, 0, 0, 0.8),
+                0 0 0 1px rgba(216, 180, 94, 0.28),
+                inset 0 1px 0 rgba(255, 236, 184, 0.26);
         }
 
         .manor-gilded-frame-dim {
-            filter: brightness(0.68) saturate(0.6);
-            transition: filter 0.3s ease, box-shadow 0.3s ease, transform 0.25s ease;
+            border-color: rgba(255, 224, 168, 0.09);
+            filter: brightness(0.78) saturate(0.72);
+            transition: filter 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.22s ease;
         }
 
         .group:hover .manor-gilded-frame-dim {
-            filter: brightness(0.92) saturate(0.88);
+            filter: brightness(0.95) saturate(0.92);
+            border-color: rgba(201, 164, 76, 0.38);
         }
 
         .manor-frame-rabbet {
-            background: #0E0908;
-            border: 1px solid #2A1F14;
+            background: #0F0A08;
+            border: 1px solid rgba(255, 228, 175, 0.09);
+            border-radius: 7px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.85);
         }
 
         .manor-brass-plaque {
-            background-color: #1A130F;
-            border: 1px solid #453520;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+            background:
+                linear-gradient(180deg, rgba(255, 235, 190, 0.04) 0%, transparent 40%),
+                linear-gradient(180deg, #211712 0%, #16100C 100%);
+            border: 1px solid rgba(255, 228, 176, 0.16);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 240, 210, 0.08),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.6),
+                0 3px 8px rgba(0, 0, 0, 0.42);
         }
 
         .manor-gold-button {
-            background-color: #C9A44C;
-            border: 1px solid #D9B866;
-            color: #140E09;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
-            transition: background-color 0.15s ease, border-color 0.15s ease;
+            background: linear-gradient(180deg, #DFBE6A 0%, #C59D43 55%, #AE8632 100%);
+            border: 1px solid #E5CA7E;
+            color: #160F09;
+            box-shadow:
+                inset 0 1px 0 rgba(255, 248, 222, 0.55),
+                0 2px 5px rgba(0, 0, 0, 0.42);
+            transition: filter 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
         }
 
         .manor-gold-button:hover {
-            background-color: #D6B45E;
-            border-color: #E4C87D;
+            filter: brightness(1.06);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 250, 228, 0.65),
+                0 4px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .manor-gold-button:active {
+            transform: translateY(0.5px);
         }
 
         .manor-wax-seal {
-            background-color: #7D1922;
-            border: 1px solid #A4303B;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+            background: linear-gradient(180deg, #98212C 0%, #7C1821 58%, #631118 100%);
+            border: 1px solid #B63A45;
+            box-shadow:
+                inset 0 1px 0 rgba(255, 210, 214, 0.25),
+                0 2px 6px rgba(0, 0, 0, 0.45);
+            transition: filter 0.15s ease, transform 0.12s ease;
+        }
+
+        .manor-wax-seal:hover {
+            filter: brightness(1.07);
         }
 
         .manor-leather-book {
-            background-color: #150F0C;
-            border: 1px solid #3D2E1D;
-            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+            background:
+                radial-gradient(ellipse at 50% 0%, rgba(196, 152, 74, 0.05) 0%, transparent 60%),
+                linear-gradient(180deg, rgba(30, 21, 16, 0.98) 0%, rgba(18, 12, 9, 0.99) 100%);
+            border: 1px solid rgba(255, 228, 176, 0.16);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 242, 212, 0.1),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.7),
+                0 18px 38px -8px rgba(0, 0, 0, 0.78);
         }
 
         .manor-velvet-recess {
@@ -356,17 +518,15 @@
             opacity: 0;
             animation: rtSeatPop 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
     </style>
-<script type="importmap">
-{
-  "imports": {
-    "react": "https://esm.sh/react@^19.2.3",
-    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
-    "react/": "https://esm.sh/react@^19.2.3/",
-    "lucide-react": "https://esm.sh/lucide-react@^0.562.0"
-  }
-}
-</script>
 </head>
 <body class="bg-[#0E0908] text-[#F3EAD8] antialiased selection:bg-[#8B1A24] selection:text-[#F3EAD8]">
     <div id="root"></div>

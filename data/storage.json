@@ -63,6 +63,95 @@
       "isPaid": true,
       "inventory": [],
       "pointsHistory": []
+    },
+    {
+      "id": "user-1797462659795-1d6by38",
+      "username": "Verify_8857",
+      "email": "verify@example.com",
+      "password": "$2b$10$fUCXfwe0sdcn1jHm2aPfgOhhjcxHucRORj5VIMj.RN0LJlTLjY3m2",
+      "role": "user",
+      "avatar": "https://api.dicebear.com/7.x/avataaars/svg?seed=Verify_8857",
+      "lifetimePoints": 0,
+      "draftedTeamIds": [
+        "t5-f-kristin",
+        "t5-m-boman"
+      ],
+      "winnerPickId": null,
+      "isDraftLocked": false,
+      "isDraftExplicitlyUnlocked": false,
+      "joinedDate": "2026-12-16",
+      "weeklyPredictions": {},
+      "recoveryKey": "TR-V5KO-7VJE",
+      "paymentStatus": "paid",
+      "isPaid": true,
+      "inventory": [],
+      "pointsHistory": []
+    },
+    {
+      "id": "user-1797462726480-epwuf6m",
+      "username": "Chk_5770",
+      "email": "chk@example.com",
+      "password": "$2b$10$gvM7keHBirOR/.dcMH5I9uNmBlveq5eiHnRYjW21bhwLrNic9Cmrq",
+      "role": "user",
+      "avatar": "https://api.dicebear.com/7.x/avataaars/svg?seed=Chk_5770",
+      "lifetimePoints": 0,
+      "draftedTeamIds": [],
+      "winnerPickId": null,
+      "isDraftLocked": false,
+      "isDraftExplicitlyUnlocked": false,
+      "joinedDate": "2026-12-16",
+      "weeklyPredictions": {},
+      "recoveryKey": "TR-K8EY-SH1R",
+      "paymentStatus": "paid",
+      "isPaid": true,
+      "inventory": [],
+      "pointsHistory": []
+    },
+    {
+      "id": "user-1797462742803-865j1if",
+      "username": "Chk_1974",
+      "email": "chk@example.com",
+      "password": "$2b$10$6U9RvuxkGClC9cn5NKqmB.7.b3ZaXjknw8WppePuJtURREosXuMvC",
+      "role": "user",
+      "avatar": "https://api.dicebear.com/7.x/avataaars/svg?seed=Chk_1974",
+      "lifetimePoints": 0,
+      "draftedTeamIds": [
+        "t5-f-emira",
+        "t5-m-iain"
+      ],
+      "winnerPickId": null,
+      "isDraftLocked": false,
+      "isDraftExplicitlyUnlocked": false,
+      "joinedDate": "2026-12-16",
+      "weeklyPredictions": {},
+      "recoveryKey": "TR-Q7AI-67F8",
+      "paymentStatus": "paid",
+      "isPaid": true,
+      "inventory": [],
+      "pointsHistory": []
+    },
+    {
+      "id": "user-1797463531254-qzv1aqm",
+      "username": "Hdr_0515",
+      "email": "hdr@example.com",
+      "password": "$2b$10$fS8c6L7LN4rPRX3okc.RZOEQp/X2Olr4h1mymYv35KTgRa/.yVD3q",
+      "role": "user",
+      "avatar": "https://api.dicebear.com/7.x/avataaars/svg?seed=Hdr_0515",
+      "lifetimePoints": 0,
+      "draftedTeamIds": [
+        "t5-f-rachel",
+        "t5-m-joey"
+      ],
+      "winnerPickId": null,
+      "isDraftLocked": false,
+      "isDraftExplicitlyUnlocked": false,
+      "joinedDate": "2026-12-16",
+      "weeklyPredictions": {},
+      "recoveryKey": "TR-MT82-2TY2",
+      "paymentStatus": "paid",
+      "isPaid": true,
+      "inventory": [],
+      "pointsHistory": []
     }
   ],
   "gameState": {
@@ -439,7 +528,7 @@
     },
     "castleGame": {
       "id": "castle-1796772148255-u56ba",
-      "isEnabled": true,
+      "isEnabled": false,
       "autoAssignOnSignup": true,
       "progressionMode": "manual",
       "phase": "role_reveal",
@@ -457,6 +546,46 @@
           "id": "user-1796631388011-39hulf9",
           "username": "Test",
           "avatar": "https://api.dicebear.com/7.x/avataaars/svg?seed=Test",
+          "isBot": false,
+          "status": "alive",
+          "role": "faithful",
+          "ready": false,
+          "hasRevealedRole": false
+        },
+        {
+          "id": "user-1797462659795-1d6by38",
+          "username": "Verify_8857",
+          "avatar": "https://api.dicebear.com/7.x/avataaars/svg?seed=Verify_8857",
+          "isBot": false,
+          "status": "alive",
+          "role": "traitor",
+          "ready": false,
+          "hasRevealedRole": false
+        },
+        {
+          "id": "user-1797462726480-epwuf6m",
+          "username": "Chk_5770",
+          "avatar": "https://api.dicebear.com/7.x/avataaars/svg?seed=Chk_5770",
+          "isBot": false,
+          "status": "alive",
+          "role": "traitor",
+          "ready": false,
+          "hasRevealedRole": false
+        },
+        {
+          "id": "user-1797462742803-865j1if",
+          "username": "Chk_1974",
+          "avatar": "https://api.dicebear.com/7.x/avataaars/svg?seed=Chk_1974",
+          "isBot": false,
+          "status": "alive",
+          "role": "faithful",
+          "ready": false,
+          "hasRevealedRole": false
+        },
+        {
+          "id": "user-1797463531254-qzv1aqm",
+          "username": "Hdr_0515",
+          "avatar": "https://api.dicebear.com/7.x/avataaars/svg?seed=Hdr_0515",
           "isBot": false,
           "status": "alive",
           "role": "faithful",
@@ -482,6 +611,34 @@
       ],
       "log": [
         {
+          "id": "log-1797463531477-qjil2",
+          "day": 1,
+          "text": "Hdr_0515 joined the Manor and was secretly assigned a role.",
+          "tone": "neutral",
+          "timestamp": 1797463531477
+        },
+        {
+          "id": "log-1797462742974-n1p80",
+          "day": 1,
+          "text": "Chk_1974 joined the Manor and was secretly assigned a role.",
+          "tone": "neutral",
+          "timestamp": 1797462742974
+        },
+        {
+          "id": "log-1797462726663-g8y66",
+          "day": 1,
+          "text": "Chk_5770 joined the Manor and was secretly assigned a role.",
+          "tone": "neutral",
+          "timestamp": 1797462726663
+        },
+        {
+          "id": "log-1797462659972-1u2dg",
+          "day": 1,
+          "text": "Verify_8857 joined the Manor and was secretly assigned a role.",
+          "tone": "neutral",
+          "timestamp": 1797462659972
+        },
+        {
           "id": "log-1796772148255-xnp8g",
           "day": 1,
           "text": "Day 1: The Shield was automatically given to 1 random player.",
@@ -496,8 +653,11 @@
           "timestamp": 1796772148255
         }
       ],
-      "updatedAt": 1796772148255
-    }
+      "updatedAt": 1797463531477
+    },
+    "isPredictionsDisabled": true,
+    "isDraftSwapEnabled": false,
+    "castleDefaultPausedApplied": true
   },
   "feedPosts": [],
   "waitlistData": [],

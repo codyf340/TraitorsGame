@@ -22,7 +22,8 @@ import {
   Users,
   Compass,
   HelpCircle,
-  Target
+  Target,
+  ChevronRight
 } from 'lucide-react';
 import { Houseguest, HouseguestStatus, HouseguestRole, GameState, UserProfile, EpisodePrizePick, CastleGameClientView } from './types';
 import { INITIAL_GAME_STATE, MOCK_USERS, THEME } from './constants';
@@ -112,8 +113,8 @@ const App: React.FC = () => {
     onConfirm: () => void | Promise<void>;
   } | null>(null);
   const [isConfirmRunning, setIsConfirmRunning] = useState(false);
-  const [showTraitorsIntro, setShowTraitorsIntro] = useState(true);
-  const [isIntroMandatory, setIsIntroMandatory] = useState(true);
+  const [showTraitorsIntro, setShowTraitorsIntro] = useState(false);
+  const [isIntroMandatory, setIsIntroMandatory] = useState(false);
 
   useEffect(() => {
     const syncHash = () => {
@@ -2538,19 +2539,16 @@ const App: React.FC = () => {
                     </div>
 
                     {/* Heritage Manor 2x2 Stat Ledger */}
-                    <div className="relative bg-gradient-to-b from-[#19100D] to-[#120B09] rounded-[4px] border border-[#523C22] shadow-[0_14px_30px_rgba(0,0,0,0.65)] overflow-hidden">
+                    <div className="relative bg-gradient-to-b from-[#1D1510]/96 to-[#130D0A]/98 backdrop-blur-md rounded-xl border border-[#C9A44C]/28 shadow-[inset_0_1px_0_rgba(255,240,210,0.14),0_6px_14px_rgba(0,0,0,0.5),0_18px_36px_-10px_rgba(0,0,0,0.82)] overflow-hidden">
                       <ManorTartanStrip />
-                      <div className="grid grid-cols-2 divide-y divide-[#332416]">
-                        <div className="relative px-4 py-3.5 border-r border-[#332416] overflow-hidden">
-                          <Shield
-                            aria-hidden="true"
-                            size={44}
-                            className="pointer-events-none absolute -right-2 -bottom-2 text-[#C9A44C]/[0.07]"
-                          />
-                          <p className="text-[11px] font-medium text-[#A89680]">
-                            Open Players
-                          </p>
-                          <p className="text-2xl sm:text-[26px] font-semibold text-[#F5EDE0] tabular-nums leading-tight mt-1">
+                      <div className="grid grid-cols-2 gap-px bg-[#C9A44C]/18">
+                        <div className="relative px-4 py-3.5 bg-gradient-to-b from-[#18110D] to-[#120C09] shadow-[inset_0_1px_0_rgba(255,236,190,0.05)]">
+                          <div className="flex items-center justify-between gap-1.5 border-b border-white/[0.06] pb-1.5">
+                            <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.1em] text-[#B8A58C]">
+                              Open Players
+                            </p>
+                          </div>
+                          <p className="text-2xl sm:text-[26px] font-semibold text-[#F5EDE0] tabular-nums leading-tight mt-2">
                             {availableFemaleCount + availableMaleCount}
                           </p>
                           <p className="text-xs text-[#958570] tabular-nums mt-0.5">
@@ -2561,16 +2559,13 @@ const App: React.FC = () => {
                           </p>
                         </div>
 
-                        <div className="relative px-4 py-3.5 overflow-hidden">
-                          <Flame
-                            aria-hidden="true"
-                            size={44}
-                            className="pointer-events-none absolute -right-2 -bottom-2 text-[#B83240]/[0.1]"
-                          />
-                          <p className="text-[11px] font-medium text-[#A89680]">
-                            In Game
-                          </p>
-                          <p className="text-2xl sm:text-[26px] font-semibold text-[#F5EDE0] tabular-nums leading-tight mt-1">
+                        <div className="relative px-4 py-3.5 bg-gradient-to-b from-[#18110D] to-[#120C09] shadow-[inset_0_1px_0_rgba(255,236,190,0.05)]">
+                          <div className="flex items-center justify-between gap-1.5 border-b border-white/[0.06] pb-1.5">
+                            <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.1em] text-[#B8A58C]">
+                              In Game
+                            </p>
+                          </div>
+                          <p className="text-2xl sm:text-[26px] font-semibold text-[#F5EDE0] tabular-nums leading-tight mt-2">
                             {activeHouseguests.length}
                           </p>
                           <p className="text-xs text-[#958570] tabular-nums mt-0.5">
@@ -2581,17 +2576,18 @@ const App: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => navigateToRoundTable(true)}
-                          className="relative px-4 py-3.5 border-r border-[#332416] text-left hover:bg-[#231610] transition-colors group overflow-hidden"
+                          className="relative px-4 py-3.5 bg-gradient-to-b from-[#18110D] to-[#120C09] shadow-[inset_0_1px_0_rgba(255,236,190,0.05)] text-left hover:from-[#241913] hover:to-[#18100C] active:bg-[#281A14] transition-colors group cursor-pointer"
                         >
-                          <Users
-                            aria-hidden="true"
-                            size={44}
-                            className="pointer-events-none absolute -right-2 -bottom-2 text-[#C9A44C]/[0.07] group-hover:text-[#C9A44C]/[0.15] transition-colors"
-                          />
-                          <p className="text-[11px] font-medium text-[#A89680] group-hover:text-[#E5C675] transition-colors">
-                            Round Table
-                          </p>
-                          <p className="text-2xl sm:text-[26px] font-semibold text-[#F5EDE0] tabular-nums leading-tight mt-1">
+                          <div className="flex items-center justify-between gap-1 border-b border-white/[0.06] pb-1.5">
+                            <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.1em] text-[#B8A58C] group-hover:text-[#E5C675] transition-colors">
+                              Round Table
+                            </p>
+                            <ChevronRight
+                              size={13}
+                              className="text-[#7D6C58] group-hover:text-[#E5C675] group-hover:translate-x-0.5 transition-all"
+                            />
+                          </div>
+                          <p className="text-2xl sm:text-[26px] font-semibold text-[#F5EDE0] tabular-nums leading-tight mt-2">
                             {poolMembers.length}
                           </p>
                           <p className="text-xs text-[#958570] group-hover:text-[#D2C1A9] tabular-nums mt-0.5 transition-colors">
@@ -2602,17 +2598,18 @@ const App: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setIsPrizeMenuOpen(true)}
-                          className="relative px-4 py-3.5 text-left hover:bg-[#231610] transition-colors group overflow-hidden"
+                          className="relative px-4 py-3.5 bg-gradient-to-b from-[#18110D] to-[#120C09] shadow-[inset_0_1px_0_rgba(255,236,190,0.05)] text-left hover:from-[#241913] hover:to-[#18100C] active:bg-[#281A14] transition-colors group cursor-pointer"
                         >
-                          <Trophy
-                            aria-hidden="true"
-                            size={44}
-                            className="pointer-events-none absolute -right-2 -bottom-2 text-[#D8B45E]/[0.09] group-hover:text-[#D8B45E]/[0.16] transition-colors"
-                          />
-                          <p className="text-[11px] font-medium text-[#C9A44C] group-hover:text-[#E5C675] transition-colors">
-                            Prize Vault
-                          </p>
-                          <p className="text-2xl sm:text-[26px] font-semibold text-[#E5C675] tabular-nums leading-tight mt-1">
+                          <div className="flex items-center justify-between gap-1 border-b border-[#C9A44C]/20 pb-1.5">
+                            <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.1em] text-[#D4AF5A] group-hover:text-[#F2D58B] transition-colors">
+                              Prize Vault
+                            </p>
+                            <ChevronRight
+                              size={13}
+                              className="text-[#9E7D38] group-hover:text-[#F2D58B] group-hover:translate-x-0.5 transition-all"
+                            />
+                          </div>
+                          <p className="text-2xl sm:text-[26px] font-semibold text-[#E5C675] tabular-nums leading-tight mt-2">
                             ${currentPrizePot}
                           </p>
                           <p className="text-xs text-[#958570] group-hover:text-[#F5EDE0] tabular-nums mt-0.5 transition-colors">
@@ -2627,7 +2624,7 @@ const App: React.FC = () => {
 
                     {/* Sealed Castle Game Invitation Banner (only visible when enabled) */}
                     {isCastleGameEnabled && (
-                      <div className="relative w-full px-4 py-3.5 rounded-[4px] bg-[#1A100E] border border-[#7A5B2C] hover:border-[#B8903D] shadow-[0_12px_28px_rgba(0,0,0,0.65)] overflow-hidden flex items-center justify-between gap-3 group transition-colors duration-300">
+                      <div className="relative w-full px-4 py-3.5 rounded-xl bg-[#1A100E]/92 backdrop-blur-md border border-[#C9A44C]/35 hover:border-[#D8B45E]/65 shadow-[inset_0_1px_0_rgba(255,234,182,0.1),0_4px_12px_rgba(0,0,0,0.4),0_12px_28px_-8px_rgba(0,0,0,0.68)] overflow-hidden flex items-center justify-between gap-3 group transition-colors duration-300">
                         <div
                           aria-hidden="true"
                           className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-20 group-hover:opacity-28 transition-opacity duration-500"
@@ -2640,7 +2637,7 @@ const App: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => navigateToGame(true)}
-                          className="relative z-10 text-left flex-1 min-w-0 flex items-center gap-3"
+                          className="relative z-10 text-left flex-1 min-w-0 flex items-center gap-3 cursor-pointer"
                         >
                           <TraitorsWaxSealBadge className="w-10 h-10 transition-transform duration-200 group-hover:-rotate-3" />
                           <div className="min-w-0">
@@ -2667,7 +2664,7 @@ const App: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => setForceOpenRoleModal(true)}
-                                className="px-3 py-1.5 rounded-[3px] bg-[#7D1922] border border-[#993640] text-[#F5EDE0] hover:bg-[#911E28] text-[11px] font-semibold uppercase tracking-wider transition-colors"
+                                className="px-3 py-1.5 rounded-lg manor-wax-seal text-[#F5EDE0] text-[11px] font-semibold uppercase tracking-wider cursor-pointer"
                               >
                                 Open Seal
                               </button>
@@ -2675,7 +2672,7 @@ const App: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => navigateToGame(true)}
-                            className="px-3.5 py-1.5 rounded-[3px] manor-gold-button text-[11px] font-semibold uppercase tracking-wider active:scale-[0.98] transition-transform"
+                            className="px-3.5 py-1.5 rounded-lg manor-gold-button text-[11px] font-semibold uppercase tracking-wider active:scale-[0.98] transition-transform cursor-pointer"
                           >
                             Play
                           </button>
@@ -2733,7 +2730,7 @@ const App: React.FC = () => {
 
                       {/* Centered Engraved Brass Museum Plaque on Bottom Frame Rail */}
                       <div className="pointer-events-none absolute -bottom-2.5 left-1/2 -translate-x-1/2 z-20">
-                        <div className="manor-hero-plaque px-4 sm:px-5 py-1 rounded-[2px] flex items-center gap-2.5 whitespace-nowrap">
+                        <div className="manor-hero-plaque px-4 sm:px-5 py-1 rounded-md flex items-center gap-2.5 whitespace-nowrap">
                           <span className="w-1.5 h-1.5 rounded-full bg-[#4A3213] shadow-[inset_0_1px_1px_rgba(255,240,190,0.5)]" />
                           <span className="text-[9px] sm:text-[10px] font-brand tracking-[0.22em] text-[#1A1008]">
                             Big Coco&apos;s Manor &middot; Season 5
@@ -2748,7 +2745,7 @@ const App: React.FC = () => {
             </section>
 
             {/* Manor Interior: Your Draft */}
-            <section className="max-w-[960px] mx-auto px-4 sm:px-6 lg:px-10 py-7 sm:py-10">
+            <section className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 py-7 sm:py-10">
               <LivingRoomDraftBoard
                 user={user}
                 houseguests={gameState.houseguests}
@@ -2776,12 +2773,12 @@ const App: React.FC = () => {
               {/* Burgundy Damask & Oak Gallery Wall Backdrop */}
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-cover bg-top bg-fixed opacity-30"
+                className="absolute inset-0 bg-cover bg-top bg-fixed opacity-35"
                 style={{ backgroundImage: "url('/assets/manor_gallery_wall.jpg')" }}
               />
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-b from-[#170C0C]/85 via-[#120A09]/88 to-[#0E0908]"
+                className="absolute inset-0 bg-[radial-gradient(ellipse_75%_35%_at_50%_0%,rgba(232,188,108,0.09)_0%,transparent_70%)] bg-gradient-to-b from-[#170C0C]/82 via-[#120A09]/88 to-[#0E0908]"
               />
 
               <div className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-16 space-y-8">
@@ -2812,7 +2809,7 @@ const App: React.FC = () => {
                         onChange={(e) => setCastSearch(e.target.value)}
                         placeholder="Find a player..."
                         aria-label="Search cast"
-                        className="w-full pl-9 pr-8 py-2 rounded-[3px] bg-[#140D0A]/90 border border-[#523C22] text-xs text-[#F6EFE0] placeholder-[#94836E] focus:outline-none focus:border-[#D8B45E] transition-colors"
+                        className="w-full pl-9 pr-8 py-2 rounded-xl bg-[#140D0A]/90 border border-white/[0.11] shadow-[inset_0_1px_3px_rgba(0,0,0,0.55)] text-xs text-[#F6EFE0] placeholder-[#94836E] focus:outline-none focus:border-[#D8B45E]/70 transition-colors"
                       />
                       {castSearch && (
                         <button
@@ -2828,7 +2825,7 @@ const App: React.FC = () => {
                   </div>
 
                   {/* Carved Oak & Antique Brass Filter Rail */}
-                  <div className="manor-oak-bar rounded-[4px] border border-[#523C22] p-1.5 flex flex-wrap items-center gap-1">
+                  <div className="manor-oak-bar rounded-xl border border-white/[0.1] p-1.5 flex flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap items-center gap-1">
                     {(
                       [
                         { id: 'all', label: 'All', count: (gameState.houseguests || []).length },
@@ -2860,10 +2857,10 @@ const App: React.FC = () => {
                         key={tab.id}
                         type="button"
                         onClick={() => setCastFilter(tab.id)}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] text-xs font-medium whitespace-nowrap transition-colors ${
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
                           castFilter === tab.id
                             ? 'manor-gold-button font-semibold'
-                            : 'text-[#C9B9A2] hover:text-[#F6EFE0] hover:bg-[#2A1D14]/80'
+                            : 'text-[#C9B9A2] hover:text-[#F6EFE0] hover:bg-white/[0.06]'
                         }`}
                       >
                         <span>{tab.label}</span>
@@ -2880,7 +2877,7 @@ const App: React.FC = () => {
                 </div>
 
                 {filteredCast.length === 0 ? (
-                  <div className="py-16 text-center manor-leather-book rounded-[4px] space-y-2">
+                  <div className="py-16 text-center manor-leather-book rounded-xl space-y-2">
                     <p className="font-display text-xl text-[#F3EAD8]">No matching portraits</p>
                     <button
                       type="button"
@@ -2894,7 +2891,7 @@ const App: React.FC = () => {
                     </button>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-5 sm:gap-6">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5 items-stretch">
                     {filteredCast.map((hg) => {
                       const isMine = (user.draftedTeamIds || []).includes(hg.id);
                       const takenBy =
@@ -2911,131 +2908,157 @@ const App: React.FC = () => {
                           key={hg.id}
                           type="button"
                           onClick={() => setProfileModalHgId(hg.id)}
-                          className="group flex flex-col items-center text-left focus:outline-none focus-visible:ring-1 focus-visible:ring-[#D8B45E]/70 rounded-[3px] active:scale-[0.99] transition-transform duration-150"
+                          className="group flex flex-col items-stretch h-full gap-1.5 text-left focus:outline-none hover:-translate-y-0.5 active:scale-[0.995] transition-transform duration-200 cursor-pointer"
                         >
-                          {/* Framed Castle Portrait */}
+                          {/* Clean Mounted Gallery Card Header Bar (Zero Photo Overlap) */}
                           <div
-                            className={`relative w-full manor-gilded-frame-sm transition-all duration-300 ease-out group-hover:-translate-y-1 ${
+                            className={`manor-cast-header ${
+                              isMine ? 'manor-cast-header-mine' : ''
+                            } px-2 sm:px-2.5 py-1.5 flex items-center justify-between gap-1`}
+                          >
+                            <span
+                              className={`inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded-[4px] text-[9px] font-brand shrink-0 ${
+                                hg.gender === 'female'
+                                  ? 'bg-[#7F1720]/90 border border-[#C24A55]/55 text-[#F3EAD8]'
+                                  : 'bg-[#140E0A] border border-[#C9A44C]/55 text-[#E5C576]'
+                              }`}
+                            >
+                              <span className="sm:hidden">{hg.gender === 'female' ? 'F' : 'M'}</span>
+                              <span className="hidden sm:inline">{hg.gender === 'female' ? 'Female' : 'Male'}</span>
+                            </span>
+
+                            {isMine ? (
+                              <span className="px-2 py-0.5 rounded-[4px] manor-gold-button text-[8px] sm:text-[9px] font-brand shrink-0">
+                                Yours
+                              </span>
+                            ) : hg.status === 'winner' ? (
+                              <span className="px-2 py-0.5 rounded-[4px] manor-gold-button text-[8px] sm:text-[9px] font-brand shrink-0">
+                                Winner
+                              </span>
+                            ) : murdered ? (
+                              <span className="text-[9px] font-semibold uppercase tracking-wider text-[#E3757E] shrink-0">
+                                Murdered
+                              </span>
+                            ) : banished ? (
+                              <span className="text-[9px] font-semibold uppercase tracking-wider text-[#E0BE6B] shrink-0">
+                                Banished
+                              </span>
+                            ) : isTakenByOther ? (
+                              <span className="text-[9px] font-medium text-[#A89680] truncate max-w-[90px]">
+                                Claimed
+                              </span>
+                            ) : (
+                              <span className="text-[9px] font-medium uppercase tracking-wider text-[#9AD1B0] shrink-0">
+                                Open
+                              </span>
+                            )}
+                          </div>
+
+                          {/* Sculpted Walnut + Velvet Mat + Brushed Brass Portrait Frame */}
+                          <div
+                            className={`manor-cast-frame w-full ${
                               isMine
-                                ? 'manor-gilded-frame-highlight group-hover:shadow-[0_20px_38px_-10px_rgba(0,0,0,0.9),0_0_24px_-4px_rgba(216,180,94,0.38)]'
+                                ? 'manor-cast-frame-mine ring-1 ring-[#D8B45E]/35'
                                 : murdered
-                                  ? 'manor-gilded-frame-dim group-hover:shadow-[0_18px_34px_-10px_rgba(0,0,0,0.88),0_0_20px_-6px_rgba(145,42,52,0.34)]'
+                                  ? 'manor-cast-frame-dim border-[#8F2A35]/45'
                                   : eliminated || isTakenByOther
-                                    ? 'manor-gilded-frame-dim group-hover:shadow-[0_18px_34px_-10px_rgba(0,0,0,0.88),0_0_18px_-6px_rgba(201,164,76,0.22)]'
+                                    ? 'manor-cast-frame-dim'
                                     : ''
                             }`}
                           >
-                            <div className="w-full manor-frame-rabbet transition-colors duration-300 group-hover:border-[#6A502C]">
-                              <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#0E0908]">
-                                {/* Subtle top inner bevel glint on hover */}
-                                <div
-                                  aria-hidden="true"
-                                  className="pointer-events-none absolute inset-x-0 top-0 z-10 h-px bg-gradient-to-r from-transparent via-[#F2D58B]/75 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                                />
-                                <img
-                                  src={hg.imageUrl}
-                                  alt={hg.name}
-                                  referrerPolicy="no-referrer"
-                                  className={`w-full h-full object-cover object-top group-hover:scale-[1.04] transition-[transform,filter] duration-500 ease-out ${
-                                    eliminated || isTakenByOther
-                                      ? 'grayscale sepia-[0.3] opacity-65 group-hover:opacity-80'
-                                      : 'group-hover:brightness-[1.06] group-hover:contrast-[1.02]'
-                                  }`}
-                                />
-
-                                {/* Base gallery vignette */}
-                                <div
-                                  aria-hidden="true"
-                                  className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#F5CA6B]/[0.06] via-transparent to-black/35 shadow-[inset_0_0_18px_rgba(0,0,0,0.84)]"
-                                />
-
-                                {/* Overhead museum picture-light wash on hover */}
-                                <div
-                                  aria-hidden="true"
-                                  className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_55%_at_50%_0%,rgba(245,212,135,0.24)_0%,rgba(201,164,76,0.06)_52%,transparent_80%)] opacity-0 group-hover:opacity-100 transition-opacity duration-500 ease-out"
-                                />
-
-                                {/* Soft warm inner edge sheen on hover */}
-                                <div
-                                  aria-hidden="true"
-                                  className="pointer-events-none absolute inset-0 shadow-[inset_0_0_0_1px_rgba(232,199,122,0.28)] opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                                />
-
-                                <div className="absolute top-2 left-2 right-2 z-10 flex justify-between items-center gap-1">
-                                  <span
-                                    className={`px-1.5 py-0.5 rounded-[2px] text-[9px] font-brand shadow ${
-                                      hg.gender === 'female'
-                                        ? 'bg-[#7F1720] text-[#F3EAD8]'
-                                        : 'bg-[#140E0A]/92 border border-[#B9913F]/70 text-[#E5C576]'
-                                    }`}
-                                  >
-                                    {hg.gender === 'female' ? 'F' : 'M'}
-                                  </span>
-
-                                  {isMine && (
-                                    <span className="px-1.5 py-0.5 rounded-[2px] manor-gold-button text-[8px] font-brand">
-                                      Yours
-                                    </span>
-                                  )}
-                                </div>
-
-                                {eliminated ? (
-                                  <div className="absolute inset-0 flex items-center justify-center bg-black/50 p-2 text-center">
-                                    <span
-                                      className={`-rotate-6 px-2.5 py-1 border text-[10px] font-brand flex flex-col items-center leading-tight shadow-xl ${
-                                        banished
-                                          ? 'bg-[#140E0A]/95 border-[#D8B45E] text-[#E6C77A]'
-                                          : 'bg-[#7A141D]/95 border-[#D4535E] text-[#F3EAD8]'
+                            <div className="manor-frame-rabbet">
+                              <div className="manor-cast-mat">
+                                <div className="manor-cast-brass-slip">
+                                  <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#0E0908]">
+                                    <div
+                                      aria-hidden="true"
+                                      className="pointer-events-none absolute inset-x-0 top-0 z-10 h-px bg-gradient-to-r from-transparent via-[#F2D58B]/65 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                                    />
+                                    <img
+                                      src={hg.imageUrl}
+                                      alt={hg.name}
+                                      referrerPolicy="no-referrer"
+                                      className={`w-full h-full object-cover object-top group-hover:scale-[1.04] transition-[transform,filter] duration-500 ease-out ${
+                                        eliminated || isTakenByOther
+                                          ? 'grayscale sepia-[0.3] opacity-65 group-hover:opacity-80'
+                                          : 'group-hover:brightness-[1.05]'
                                       }`}
-                                    >
-                                      <span>{banished ? 'Banished' : 'Murdered'}</span>
-                                      {hg.eliminatedEpisode && (
-                                        <span className="text-[9px] text-[#F3EAD8] mt-0.5">
-                                          Ep {hg.eliminatedEpisode}
+                                    />
+
+                                    {/* Museum Glass Reflection & Recessed Inner Vignette */}
+                                    <div
+                                      aria-hidden="true"
+                                      className="pointer-events-none absolute inset-0 shadow-[inset_0_0_22px_rgba(0,0,0,0.78)] bg-[radial-gradient(ellipse_75%_48%_at_50%_0%,rgba(248,218,145,0.14)_0%,transparent_72%)]"
+                                    />
+                                    <div
+                                      aria-hidden="true"
+                                      className="pointer-events-none absolute inset-0 bg-[linear-gradient(118deg,rgba(255,244,214,0.06)_0%,transparent_34%,transparent_100%)] opacity-55 group-hover:opacity-95 transition-opacity duration-500"
+                                    />
+
+                                    {eliminated ? (
+                                      <div className="absolute inset-0 flex items-center justify-center bg-black/50 p-2 text-center">
+                                        <span
+                                          className={`-rotate-6 px-2.5 py-1 rounded-[4px] border text-[10px] font-brand flex flex-col items-center leading-tight shadow-xl ${
+                                            banished
+                                              ? 'bg-[#140E0A]/95 border-[#D8B45E] text-[#E6C77A]'
+                                              : 'bg-[#7A141D]/95 border-[#D4535E] text-[#F3EAD8]'
+                                          }`}
+                                        >
+                                          <span>{banished ? 'Banished' : 'Murdered'}</span>
+                                          {hg.eliminatedEpisode && (
+                                            <span className="text-[9px] text-[#F3EAD8] mt-0.5">
+                                              Ep {hg.eliminatedEpisode}
+                                            </span>
+                                          )}
                                         </span>
-                                      )}
-                                    </span>
+                                      </div>
+                                    ) : isTakenByOther ? (
+                                      <div className="absolute bottom-2 inset-x-2 flex justify-center">
+                                        <span className="px-2 py-0.5 rounded-[4px] bg-black/75 backdrop-blur-md border border-white/[0.14] text-[10px] font-medium text-[#F3EAD8] flex items-center gap-1 truncate max-w-full shadow-sm">
+                                          <Lock size={10} className="text-[#E3757E] shrink-0" />
+                                          <span className="truncate">{takenBy}</span>
+                                        </span>
+                                      </div>
+                                    ) : hg.status === 'winner' ? (
+                                      <div className="absolute inset-0 flex items-center justify-center bg-black/30 p-2 text-center">
+                                        <span className="px-2.5 py-1 rounded-[4px] manor-gold-button text-[10px] font-brand">
+                                          Winner
+                                        </span>
+                                      </div>
+                                    ) : null}
                                   </div>
-                                ) : isTakenByOther ? (
-                                  <div className="absolute bottom-2 inset-x-2 flex justify-center">
-                                    <span className="px-2 py-0.5 rounded-[2px] bg-[#140E0A]/92 border border-[#523C22] text-[10px] font-medium text-[#F3EAD8] flex items-center gap-1 truncate max-w-full">
-                                      <Lock size={10} className="text-[#E3757E] shrink-0" />
-                                      <span className="truncate">{takenBy}</span>
-                                    </span>
-                                  </div>
-                                ) : hg.status === 'winner' ? (
-                                  <div className="absolute inset-0 flex items-center justify-center bg-black/30 p-2 text-center">
-                                    <span className="px-2.5 py-1 manor-gold-button text-[10px] font-brand">
-                                      Winner
-                                    </span>
-                                  </div>
-                                ) : null}
+                                </div>
                               </div>
                             </div>
                           </div>
 
-                          {/* Engraved Brass Gallery Nameplate Under Frame */}
-                          <div className="relative mt-2.5 w-[94%] rounded-[2px] manor-brass-plaque px-2.5 py-2 text-center space-y-0.5 transition-all duration-300 group-hover:border-[#B9913F]/85 group-hover:shadow-[0_6px_16px_-4px_rgba(0,0,0,0.6),0_0_12px_-4px_rgba(201,164,76,0.2)]">
-                            <p className="text-[13px] sm:text-sm font-semibold text-[#F6EFE0] leading-snug truncate group-hover:text-[#F0D68D] transition-colors duration-200">
-                              {hg.name}
-                            </p>
-                            <p className="text-[11px] text-[#B8A68E] leading-tight truncate group-hover:text-[#D2C1A9] transition-colors duration-200">
-                              {hg.archetype}
-                            </p>
+                          {/* Mounted Engraved Gallery Nameplate Plaque */}
+                          <div className="relative w-full flex-1 flex flex-col justify-between manor-cast-plaque px-2.5 sm:px-3 py-2.5 text-center space-y-1.5">
+                            <span aria-hidden="true" className="hidden sm:block absolute top-1.5 left-1.5 w-1 h-1 rounded-full manor-brass-rivet opacity-70" />
+                            <span aria-hidden="true" className="hidden sm:block absolute top-1.5 right-1.5 w-1 h-1 rounded-full manor-brass-rivet opacity-70" />
+
+                            <div className="space-y-0.5">
+                              <p className="text-xs sm:text-sm font-semibold text-[#F6EFE0] leading-snug line-clamp-2 group-hover:text-[#F0D68D] transition-colors duration-200 tracking-[-0.01em]">
+                                {hg.name}
+                              </p>
+                              <p className="text-[11px] text-[#A89680] leading-tight truncate group-hover:text-[#D2C1A9] transition-colors duration-200">
+                                {hg.archetype}
+                              </p>
+                            </div>
                             {(hg.gameRole === 'traitor' || hg.gameRole === 'recruited_traitor' || hg.gameRole === 'faithful') && (
-                              <div className="pt-1 flex justify-center">
+                              <div className="pt-0.5 flex justify-center">
                                 {hg.gameRole === 'traitor' && (
-                                  <span className="px-1.5 py-0.5 rounded-[2px] bg-[#7F1720] text-[#F6EFE0] text-[10px] font-semibold uppercase tracking-wider">
+                                  <span className="px-2 py-0.5 rounded bg-[#7F1720] border border-[#B63A45]/55 text-[#F6EFE0] text-[10px] font-semibold uppercase tracking-wider">
                                     Traitor
                                   </span>
                                 )}
                                 {hg.gameRole === 'recruited_traitor' && (
-                                  <span className="px-1.5 py-0.5 rounded-[2px] bg-[#66121A] border border-[#D8B45E]/70 text-[#F3DC99] text-[10px] font-semibold uppercase tracking-wider">
+                                  <span className="px-2 py-0.5 rounded bg-[#66121A] border border-[#D8B45E]/70 text-[#F3DC99] text-[10px] font-semibold uppercase tracking-wider">
                                     Recruited
                                   </span>
                                 )}
                                 {hg.gameRole === 'faithful' && (
-                                  <span className="px-1.5 py-0.5 rounded-[2px] bg-[#183022] border border-[#47825F] text-[#A2DBB8] text-[10px] font-semibold uppercase tracking-wider">
+                                  <span className="px-2 py-0.5 rounded bg-[#183022] border border-[#47825F] text-[#A2DBB8] text-[10px] font-semibold uppercase tracking-wider">
                                     Faithful
                                   </span>
                                 )}
@@ -3076,10 +3099,10 @@ const App: React.FC = () => {
               <div
                 role="dialog"
                 aria-label="Season Prize Fund Menu"
-                className="pointer-events-auto w-full max-w-xl rounded-[4px] manor-leather-book overflow-hidden flex flex-col max-h-[78dvh] animate-in fade-in slide-in-from-bottom-4 duration-200"
+                className="pointer-events-auto w-full max-w-xl rounded-2xl manor-leather-book overflow-hidden flex flex-col max-h-[78dvh] animate-in fade-in slide-in-from-bottom-4 duration-200"
               >
                 {/* Top Header */}
-                <div className="p-5 sm:p-6 manor-oak-bar border-b border-[#4D3820] flex items-start justify-between gap-3 shrink-0">
+                <div className="p-5 sm:p-6 manor-oak-bar border-b border-white/[0.09] flex items-start justify-between gap-3 shrink-0">
                   <div className="space-y-1">
                     <p className="text-[10px] font-brand text-[#D8B45E]">
                       Season Prize Vault
@@ -3503,11 +3526,11 @@ const App: React.FC = () => {
                   {/* 3-Piece Seamless Notched Silhouette Backdrop */}
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 flex items-stretch drop-shadow-[0_14px_26px_rgba(0,0,0,0.88)]"
+                    className="pointer-events-none absolute inset-0 flex items-stretch drop-shadow-[0_14px_28px_rgba(0,0,0,0.88)]"
                   >
                     <div
                       style={{ width: 'calc(var(--notch-x) - var(--bridge-half))' }}
-                      className="h-full bg-[#1B1512] border-y border-l border-[#3D3126] rounded-l-[10px] sm:rounded-l-[18px] transition-[width] duration-200 ease-out shrink-0"
+                      className="h-full bg-gradient-to-b from-[#211813] to-[#140E0B] border-y border-l border-[#59462E] rounded-l-[14px] sm:rounded-l-[18px] shadow-[inset_0_1px_0_rgba(255,235,192,0.08)] transition-[width] duration-200 ease-out shrink-0"
                     />
 
                     {/* Mobile 50x60 U-Notch Bridge */}
@@ -3517,15 +3540,15 @@ const App: React.FC = () => {
                     >
                       <path
                         d="M -1,1 L 2,1 C 5.5,1 7,3 7.5,7 A 17.5,17.5 0 0 0 42.5,7 C 43,3 44.5,1 48,1 L 51,1 L 51,59 L -1,59 Z"
-                        fill="#1B1512"
+                        fill="#1A130F"
                       />
                       <path
                         d="M 0,0.5 L 2,0.5 C 5.5,0.5 7,3 7.5,7 A 17.5,17.5 0 0 0 42.5,7 C 43,3 44.5,0.5 48,0.5 L 50,0.5"
                         fill="none"
-                        stroke="#3D3126"
+                        stroke="#59462E"
                         strokeWidth="1"
                       />
-                      <line x1="0" y1="59.5" x2="50" y2="59.5" stroke="#3D3126" strokeWidth="1" />
+                      <line x1="0" y1="59.5" x2="50" y2="59.5" stroke="#59462E" strokeWidth="1" />
                     </svg>
 
                     {/* Desktop/Tablet 80x64 U-Notch Bridge */}
@@ -3535,25 +3558,25 @@ const App: React.FC = () => {
                     >
                       <path
                         d="M -1,1 L 4,1 C 10,1 12.2,3.5 13,8 A 27,27 0 0 0 67,8 C 67.8,3.5 70,1 76,1 L 81,1 L 81,63 L -1,63 Z"
-                        fill="#1B1512"
+                        fill="#1A130F"
                       />
                       <path
                         d="M 0,0.5 L 4,0.5 C 10,0.5 12.2,3.5 13,8 A 27,27 0 0 0 67,8 C 67.8,3.5 70,0.5 76,0.5 L 80,0.5"
                         fill="none"
-                        stroke="#3D3126"
+                        stroke="#59462E"
                         strokeWidth="1"
                       />
-                      <line x1="0" y1="63.5" x2="80" y2="63.5" stroke="#3D3126" strokeWidth="1" />
+                      <line x1="0" y1="63.5" x2="80" y2="63.5" stroke="#59462E" strokeWidth="1" />
                     </svg>
 
-                    <div className="flex-1 min-w-0 h-full bg-[#1B1512] border-y border-r border-[#3D3126] rounded-r-[10px] sm:rounded-r-[18px]" />
+                    <div className="flex-1 min-w-0 h-full bg-gradient-to-b from-[#211813] to-[#140E0B] border-y border-r border-[#59462E] rounded-r-[14px] sm:rounded-r-[18px] shadow-[inset_0_1px_0_rgba(255,235,192,0.08)]" />
                   </div>
 
                   {/* Floating Active Circular Medallion Seated Inside Notch */}
                   <div
                     aria-hidden="true"
                     style={{ left: 'var(--notch-x)' }}
-                    className="pointer-events-none absolute top-[7px] sm:top-[8px] -translate-x-1/2 -translate-y-1/2 z-20 w-[32px] h-[32px] sm:w-[44px] sm:h-[44px] rounded-full bg-[#F3EAD8] border-[3px] border-[#8C7352] shadow-[0_6px_14px_rgba(0,0,0,0.65)] flex items-center justify-center transition-[left] duration-200 ease-out"
+                    className="pointer-events-none absolute top-[7px] sm:top-[8px] -translate-x-1/2 -translate-y-1/2 z-20 w-[32px] h-[32px] sm:w-[44px] sm:h-[44px] rounded-full bg-gradient-to-b from-[#FDF6E8] via-[#F2E3C8] to-[#DECAA6] border-[3px] border-[#B48E4B] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_6px_18px_rgba(0,0,0,0.72)] flex items-center justify-center transition-[left] duration-200 ease-out"
                   >
                     <ActiveIcon
                       className="w-4 h-4 sm:w-5 sm:h-5 text-[#1B1512]"

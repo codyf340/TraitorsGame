@@ -558,14 +558,14 @@ export const TraitorsCinemaOverlay: React.FC<TraitorsCinemaOverlayProps> = ({
     window.addEventListener('keydown', unlockAudio);
 
     // Burst 1 right as doors swing open
-    const b1 = window.setTimeout(() => setBurstSignal((n) => n + 1), 1350);
+    const b1 = window.setTimeout(() => setBurstSignal((n) => n + 1), 850);
     // Act 2: Brass medallion & Traitors hood emblem reveal
-    const t1 = window.setTimeout(() => setPhase('crest'), 2100);
+    const t1 = window.setTimeout(() => setPhase('crest'), 1300);
     // Act 3: Title sweep + Wax seal impact burst
-    const t2 = window.setTimeout(() => setPhase('title'), 4400);
-    const b2 = window.setTimeout(() => setBurstSignal((n) => n + 1), 6150);
+    const t2 = window.setTimeout(() => setPhase('title'), 2700);
+    const b2 = window.setTimeout(() => setBurstSignal((n) => n + 1), 3900);
     // Act 4: Ready to enter — wait for user click on "Click to Enter the Manor"
-    const t3 = window.setTimeout(() => setPhase('ready'), 7350);
+    const t3 = window.setTimeout(() => setPhase('ready'), 4400);
 
     return () => {
       window.clearTimeout(checkAudio);
@@ -677,16 +677,14 @@ export const TraitorsCinemaOverlay: React.FC<TraitorsCinemaOverlayProps> = ({
             >
               {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
             </button>
-            {!mandatory && (
-              <button
-                type="button"
-                onClick={onClose}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] manor-brass-plaque text-xs font-semibold text-[#D6C6AE] hover:text-[#F6EFE0] hover:border-[#D8B45E] transition-colors"
-              >
-                <span>Skip</span>
-                <X size={13} />
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={onClose}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] manor-brass-plaque text-xs font-semibold text-[#D6C6AE] hover:text-[#F6EFE0] hover:border-[#D8B45E] transition-colors"
+            >
+              <span>Skip</span>
+              <X size={13} />
+            </button>
           </div>
 
           {/* ACT 1: Detailed 3D Heavy Oak & Wrought-Iron Castle Doors With Split Emblem Crest */}
@@ -700,15 +698,15 @@ export const TraitorsCinemaOverlay: React.FC<TraitorsCinemaOverlayProps> = ({
             <motion.div
               initial={{ rotateY: 0, x: 0, opacity: 1 }}
               animate={{ rotateY: -102, x: '-16%', opacity: 0 }}
-              transition={{ duration: 2.55, delay: 1.05, ease: [0.64, 0, 0.34, 1] }}
+              transition={{ duration: 2.1, delay: 0.55, ease: [0.64, 0, 0.34, 1] }}
               style={{ transformOrigin: 'left center' }}
-              className="w-1/2 h-full bg-gradient-to-r from-[#0F0907] via-[#1B110C] to-[#130C09] border-r-2 border-[#8D6B30] shadow-[inset_-24px_0_48px_rgba(0,0,0,0.92)] relative overflow-hidden flex items-center justify-end"
+              className="w-1/2 h-full bg-gradient-to-r from-[#1A100B] via-[#2C1B12] to-[#1F130D] border-r-2 border-[#A6803A] shadow-[inset_-24px_0_48px_rgba(0,0,0,0.85)] relative overflow-hidden flex items-center justify-end"
             >
               {/* Carved Oak Paneling & Iron Hinge Straps */}
-              <div className="absolute inset-6 sm:inset-10 border border-[#5C4321]/50" />
-              <div className="absolute inset-10 sm:inset-14 border border-[#3E2C15]/60" />
-              <div className="absolute top-[22%] left-0 right-6 h-3 bg-gradient-to-b from-[#2A221E] to-[#110D0B] border-y border-[#5A4424]/50" />
-              <div className="absolute bottom-[22%] left-0 right-6 h-3 bg-gradient-to-b from-[#2A221E] to-[#110D0B] border-y border-[#5A4424]/50" />
+              <div className="absolute inset-6 sm:inset-10 border border-[#755529]/60" />
+              <div className="absolute inset-10 sm:inset-14 border border-[#523A1C]/65" />
+              <div className="absolute top-[22%] left-0 right-6 h-3 bg-gradient-to-b from-[#342923] to-[#17110E] border-y border-[#6E532C]/55" />
+              <div className="absolute bottom-[22%] left-0 right-6 h-3 bg-gradient-to-b from-[#342923] to-[#17110E] border-y border-[#6E532C]/55" />
 
               {/* Left Half of Split Center Traitors Emblem */}
               <div className="relative flex items-center">
@@ -728,15 +726,15 @@ export const TraitorsCinemaOverlay: React.FC<TraitorsCinemaOverlayProps> = ({
             <motion.div
               initial={{ rotateY: 0, x: 0, opacity: 1 }}
               animate={{ rotateY: 102, x: '16%', opacity: 0 }}
-              transition={{ duration: 2.55, delay: 1.05, ease: [0.64, 0, 0.34, 1] }}
+              transition={{ duration: 2.1, delay: 0.55, ease: [0.64, 0, 0.34, 1] }}
               style={{ transformOrigin: 'right center' }}
-              className="w-1/2 h-full bg-gradient-to-l from-[#0F0907] via-[#1B110C] to-[#130C09] border-l-2 border-[#8D6B30] shadow-[inset_24px_0_48px_rgba(0,0,0,0.92)] relative overflow-hidden flex items-center justify-start"
+              className="w-1/2 h-full bg-gradient-to-l from-[#1A100B] via-[#2C1B12] to-[#1F130D] border-l-2 border-[#A6803A] shadow-[inset_24px_0_48px_rgba(0,0,0,0.85)] relative overflow-hidden flex items-center justify-start"
             >
               {/* Carved Oak Paneling & Iron Hinge Straps */}
-              <div className="absolute inset-6 sm:inset-10 border border-[#5C4321]/50" />
-              <div className="absolute inset-10 sm:inset-14 border border-[#3E2C15]/60" />
-              <div className="absolute top-[22%] left-6 right-0 h-3 bg-gradient-to-b from-[#2A221E] to-[#110D0B] border-y border-[#5A4424]/50" />
-              <div className="absolute bottom-[22%] left-6 right-0 h-3 bg-gradient-to-b from-[#2A221E] to-[#110D0B] border-y border-[#5A4424]/50" />
+              <div className="absolute inset-6 sm:inset-10 border border-[#755529]/60" />
+              <div className="absolute inset-10 sm:inset-14 border border-[#523A1C]/65" />
+              <div className="absolute top-[22%] left-6 right-0 h-3 bg-gradient-to-b from-[#342923] to-[#17110E] border-y border-[#6E532C]/55" />
+              <div className="absolute bottom-[22%] left-6 right-0 h-3 bg-gradient-to-b from-[#342923] to-[#17110E] border-y border-[#6E532C]/55" />
 
               {/* Right Half of Split Center Traitors Emblem */}
               <div className="relative flex items-center">
@@ -1091,7 +1089,7 @@ export const TraitorsCinemaOverlay: React.FC<TraitorsCinemaOverlayProps> = ({
                 key={`progress-${runId}`}
                 initial={{ scaleX: 0 }}
                 animate={{ scaleX: 1 }}
-                transition={{ duration: 7.35, ease: 'linear' }}
+                transition={{ duration: 4.4, ease: 'linear' }}
                 style={{ transformOrigin: 'left center' }}
                 className="h-full w-full bg-gradient-to-r from-[#8B1A24] via-[#D8B45E] to-[#F5DE9B]"
               />

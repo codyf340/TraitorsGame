@@ -844,7 +844,17 @@ async function startServer() {
   app.use(compression());
   const PORT = 3000;
   const server = http.createServer(app);
-  const wss = new WebSocketServer({ server });
+  const wss = new WebSocketServer({ noServer: true });
+
+  server.on('upgrade', (request, socket, head) => {
+      const pathname = new URL(request.url || '/', 'http://localhost').pathname;
+      if (pathname === '/__vite_hmr') {
+          return;
+      }
+      wss.handleUpgrade(request, socket, head, (ws) => {
+          wss.emit('connection', ws, request);
+      });
+  });
 
   function getPublicGameState() {
       const { castleGame: _hiddenCastleGame, ...publicState } = gameState as any;
@@ -2731,7 +2741,14 @@ async function startServer() {
   if (process.env.NODE_ENV !== "production") {
     const { createServer } = await import("vite");
     const vite = await createServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        allowedHosts: true,
+        hmr: {
+          server,
+          path: "/__vite_hmr",
+        },
+      },
       appType: "spa",
     });
     app.use(vite.middlewares);
